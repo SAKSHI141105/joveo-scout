@@ -1,0 +1,47 @@
+# Interview Notes
+
+One entry per component: how to explain it in about 60 seconds. Updated with every feature. Starts with the design ideas you will be asked about most.
+
+## The whole agent in 60 seconds
+
+"It's a LangGraph StateGraph. A typed state object flows through small nodes, each doing one job: parse the request, check if it's clear, maybe pause to ask the user, plan a search, let the model call an Adzuna search tool, remove duplicates, check if there's enough data, maybe broaden, analyse postings in parallel batches, compute stats, write the brief. Every decision, like 'ask or skip' and 'enough or broaden', is a conditional edge in the graph, so you can see the routing in the diagram. A checkpointer saves state after every node, which is what lets the run pause for the user and resume later on the same thread. The key rule: Python computes every number, the LLM only does language work, and it writes the brief with placeholders that code fills in, so it can't invent figures."
+
+## Why Python computes the numbers
+
+"The rubric says every number must trace back to real postings. LLMs are bad at counting across hundreds of items and can make numbers up. So relevance and skill extraction are LLM jobs, but counting, medians, quartiles and shares are plain functions over posting ids, unit tested against hand-computed fixtures. Each insight carries the ids of the postings behind it, so the UI can show the evidence."
+
+## interrupt() and Command(resume=...)
+
+"`interrupt()` inside a node stops the graph and hands a payload, our questions, to the caller. The checkpointer saves the paused state under the thread id. When the user answers, we call the graph again with `Command(resume=answers)` and the same thread id. LangGraph reloads the checkpoint and re-runs the paused node from its first line; this time `interrupt()` returns the answers instead of pausing. Because the node re-runs, I keep anything with side effects out of it: questions are generated in the node before, `clarity_check`, and `ask_user` only calls `interrupt()`." Full hand trace with state at each step: `Architecture.md` section 9.
+
+## Checkpointer
+
+"After every node, LangGraph writes a snapshot of the state, keyed by thread id. MemorySaver keeps it in RAM, fine for tests. SqliteSaver writes it to a file, so a paused run survives a server restart. Swapping to Postgres for production is one line in the builder; no node changes."
+
+## Send API
+
+"When there are more than 200 postings, the conditional edge after the sufficiency check returns a list of `Send('analyse_batch', payload)` objects, one per batch. LangGraph runs those in parallel in the same step. Each batch node gets only its own payload. They all write to `batch_results`, which has an add reducer, so results are concatenated instead of overwritten. Then `merge_analysis` runs once." Full trace: `Architecture.md` section 10.
+
+## Reducers
+
+"A reducer says how to combine a node's update with the existing value. Most fields are overwritten. `postings`, `batch_results`, `run_notes` use `operator.add` so updates append; `messages` uses `add_messages`, which also handles ids. You need a reducer whenever two writes can land in the same step, like parallel batches."
+
+## Tool calling
+
+"The jobs API is a LangChain `@tool` bound to the model with `bind_tools`. The model gets the search plan and decides the queries: which title variant, which page, how many days back. A ToolNode executes the call. The tool puts the full postings straight into state and only returns a short summary to the model, so 50 job ads per call never flood the context window."
+
+## Confidence thresholds
+
+"High needs at least 30 postings and consistent evidence; Medium is 10 to 29, or 30+ but mixed; Low is under 10. Around 30 is where a median stops jumping when you add or remove one posting. Consistency depends on the insight: for salary, the middle 50% isn't wider than 60% of the median; for skills, the skill shows up in at least a quarter of postings; for demand, postings come from at least 5 different employers."
+
+## Hiring outlook
+
+"Code picks the label from demand signals: fresh volume, how many employers are hiring, how concentrated they are, how many ads stay open past 30 days, and pay spread. The LLM only writes the one-line reason. And I'm honest that it's demand-side only: Adzuna has no candidate supply data."
+
+## Questions to expect, and short answers
+
+- *Why not let the LLM write the whole brief?* Numbers would not be traceable or repeatable.
+- *What if Adzuna rate-limits you live?* Backoff with Retry-After, then the tool tells the model and the run continues with what it has; run notes say what happened.
+- *What if the user answers "any"?* One more narrower question, then proceed with a stated assumption.
+- *Why Gemini Flash primary?* Higher free tokens-per-minute and a big context window, which suits batch analysis; Groq is the fast fallback.
+- *What's the weakest part?* Adzuna gives snippets only, so skills are undercounted; and outlook has no supply side.
