@@ -1,6 +1,6 @@
 # Rules: the build agent's constitution
 
-These rules bind whoever writes code in this repo, human or AI. The short version lives in `CLAUDE.md` at the repo root.
+These rules bind whoever writes code in this repo, human or AI.
 
 ## 1. Git workflow
 

@@ -425,7 +425,7 @@ joveo-scout/
     clear-data-analyst-bangalore/   brief.json brief.md questions.json run.log
     ambiguous-engineer-texas/       brief.json brief.md questions.json run.log
   docs/                         # these documents, WRITEUP.md, DEMO_SCRIPT.md
-  docker-compose.yml  .github/workflows/ci.yml  .env.example  README.md  CLAUDE.md
+  docker-compose.yml  .github/workflows/ci.yml  .env.example  README.md
 ```
 
 ## 13. Config and secrets
