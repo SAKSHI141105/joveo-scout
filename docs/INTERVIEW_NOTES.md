@@ -102,3 +102,13 @@ Guards I can point to in code:
 - A rate limit or timeout comes back as a short error result and a `fetch_errors` entry; the loop carries on with what it has.
 
 Walkthrough: the plan is ["Data Analyst", "BI Analyst"]. The model calls both on page 1. Results: 50 new of 120 available, and 20 new of 20. It then asks for page 2 of Data Analyst, gets 30 back with 0 new, and stops. State now has 100 raw postings, `fetch_calls` 3 and `volume_by_query` {data analyst: 120, bi analyst: 20}.
+
+## Dedupe, sufficiency and the broaden loop (F2.1)
+
+"Dedupe uses two keys. The provider id catches the same ad from overlapping pages. The second key, normalised title plus company plus location, catches the same ad reposted under a new id. I only apply the second key when there is a company, because two 'Welder' ads with no company could easily be two different jobs."
+
+"Sufficiency is the second decision the brief asks for. A cheap title check counts postings whose title contains every word of one of the planned titles. Under 30, and with searches left, the agent broadens: first more titles and a longer date range, then a wider location, for example Shimla to Himachal Pradesh. After two tries it stops broadening and carries on with what it has, and the run notes say 'Only 3 postings with a matching title were found after 2 broader searches, so treat the results as directional.' A small honest brief beats an endless loop."
+
+Each broaden adds a short message to the search agent's conversation with the new plan. That restarts its per-round search cap and tells it why it is searching again. If the location was widened, that goes into the assumptions, because the figures now describe a bigger area.
+
+Searches default to the last 60 days, not 30, so the outlook can see which ads stay open past 30 days.

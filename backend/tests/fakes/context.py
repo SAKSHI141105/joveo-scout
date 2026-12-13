@@ -27,7 +27,12 @@ class NoModels:
 
 
 def fake_settings(**overrides: Any) -> Settings:
-    base: dict[str, Any] = {"checkpointer": "memory", "llm_fallback": None}
+    # No broadening by default, so graph tests that are not about it stay short.
+    base: dict[str, Any] = {
+        "checkpointer": "memory",
+        "llm_fallback": None,
+        "max_broaden_retries": 0,
+    }
     base.update(overrides)
     return Settings(_env_file=None, **base)  # type: ignore[call-arg]
 

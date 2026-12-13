@@ -45,7 +45,9 @@ async def search_jobs(
     state_in: Annotated[Any, InjectedState],  # injected, hidden from the model
     call_id: Annotated[str, InjectedToolCallId],
     page: Annotated[int, Field(ge=1, le=10, description="Results page, 1-based.")] = 1,
-    max_days_old: Annotated[int, Field(ge=1, le=120, description="Only postings this new.")] = 30,
+    max_days_old: Annotated[
+        int | None, Field(ge=1, le=120, description="Only postings this new. Default: the plan's.")
+    ] = None,
 ) -> Command[Any]:
     """Search live job postings. Returns how many came back, how many are new to this run,
     how many exist in total, a few sample titles and the searches left."""
@@ -55,6 +57,7 @@ async def search_jobs(
     ctx = get_runtime(ScoutContext).context
     plan = state["search_plan"]
     where = where.strip() or plan.location
+    max_days_old = max_days_old or plan.max_days_old
     used = state.get("fetch_calls", 0)
     budget = ctx.settings.adzuna_max_calls_per_run
     label = f"{what} | {where} | page {page} | last {max_days_old} days"

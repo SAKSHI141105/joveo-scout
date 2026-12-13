@@ -63,8 +63,8 @@ async def test_model_chooses_calls_and_postings_accumulate() -> None:
     assert out["fetch_calls"] == 3
     assert len(out["postings"]) == 100  # 50 + 20 + 30 duplicates kept raw for evidence
     assert out["volume_by_query"] == {
-        "data analyst | bangalore | 30d": 120,
-        "bi analyst | bangalore | 30d": 20,
+        "data analyst | bangalore | 60d": 120,
+        "bi analyst | bangalore | 60d": 20,
     }
     assert [q.where for q in jobs.queries] == ["Bangalore"] * 3  # empty where uses the plan
     assert all(q.country == "in" for q in jobs.queries)
@@ -91,7 +91,7 @@ async def test_loop_stops_at_the_run_budget() -> None:
     assert out["fetch_calls"] == 4
     assert len(jobs.queries) == 4
     assert any("Trimmed" in n for n in out["run_notes"])
-    assert out["run_notes"][-1] == "Stopped searching: search budget used up."
+    assert "Stopped searching: search budget used up." in out["run_notes"]
     # Every tool call has an answer, so the history stays valid for the model.
     asked = {
         c["id"] for msg in out["messages"] if isinstance(msg, AIMessage) for c in msg.tool_calls
