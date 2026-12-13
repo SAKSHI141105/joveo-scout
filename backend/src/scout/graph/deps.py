@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from scout.config import Settings
+from scout.ports.fx import FxRates
 from scout.ports.jobs import JobsProvider
 from scout.ports.llm import ChatModels
 
@@ -18,6 +19,7 @@ class ScoutContext:
     settings: Settings
     jobs: JobsProvider
     models: ChatModels
+    fx: FxRates | None = None
 
 
 def build_context(settings: Settings) -> ScoutContext:
@@ -25,8 +27,19 @@ def build_context(settings: Settings) -> ScoutContext:
     from scout.adapters.llm_factory import ModelSet
 
     return ScoutContext(
-        settings=settings, jobs=_jobs(settings), models=ModelSet.from_settings(settings)
+        settings=settings,
+        jobs=_jobs(settings),
+        models=ModelSet.from_settings(settings),
+        fx=_fx(settings),
     )
+
+
+def _fx(settings: Settings) -> FxRates | None:
+    if not settings.fx_enabled:
+        return None
+    from scout.adapters.fx_frankfurter import FrankfurterFx
+
+    return FrankfurterFx(settings.fx_base_url, timeout=settings.fx_timeout_seconds)
 
 
 def _jobs(settings: Settings) -> JobsProvider:

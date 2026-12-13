@@ -6,6 +6,8 @@ from scout.domain.brief import MarketBrief, RunNotes
 from scout.render import format as fmt
 
 DIMENSION_LABEL = {"demand": "Demand", "compensation": "Pay", "skills": "Skills"}
+# Insights that sit under a dimension but read better with their own label.
+INSIGHT_LABEL = {"seniority_mix": "Experience"}
 
 
 def _postings(n: int) -> str:
@@ -59,7 +61,9 @@ def render_brief(brief: MarketBrief) -> str:
     ]
     if brief.insights:
         for insight in brief.insights:
-            label = DIMENSION_LABEL.get(insight.dimension, insight.dimension.title())
+            label = INSIGHT_LABEL.get(insight.id) or DIMENSION_LABEL.get(
+                insight.dimension, insight.dimension.title()
+            )
             lines.append(
                 f"- **{label}:** {insight.finding} "
                 f"_{insight.confidence} confidence, {_postings(insight.postings_count)}._"

@@ -90,6 +90,11 @@ class SalaryStats(BaseModel):
     evidence_ids: list[str] = Field(default_factory=list)
     band_available: bool = False
     note: str | None = None
+    # Set when figures were converted from the postings' currency.
+    converted_from: str | None = None
+    fx_rate: float | None = None
+    fx_date: str | None = None
+    fx_source: str | None = None
 
 
 class RecencyStats(BaseModel):

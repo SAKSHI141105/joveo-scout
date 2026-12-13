@@ -118,12 +118,13 @@ def seed(postings: list[Posting]) -> dict[str, Any]:
 
 
 async def run_from_dedupe(
-    models: Any, postings: list[Posting], **extra_state: Any
+    models: Any, postings: list[Posting], fx: Any = None, **extra_state: Any
 ) -> dict[str, Any]:
     """Start the real graph right after dedupe, so it runs sufficiency, Send, merge, stats."""
     graph = build_graph(checkpointer=InMemorySaver(serde=make_serde()))
     config: RunnableConfig = {"configurable": {"thread_id": "a"}, "max_concurrency": 4}
     ctx = context_with(models)
+    ctx.fx = fx
     await graph.aupdate_state(config, seed(postings) | extra_state, as_node="dedupe_and_filter")
     async for _ in graph.astream(None, config, context=ctx, stream_mode="updates"):
         pass

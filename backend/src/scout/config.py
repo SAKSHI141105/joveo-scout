@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     adzuna_max_calls_per_run: int = 15
     adzuna_timeout_seconds: float = 10.0
 
+    # Currency conversion (free, no key). Off keeps salaries in the local currency.
+    fx_enabled: bool = True
+    fx_base_url: str = "https://api.frankfurter.dev/v1"
+    fx_timeout_seconds: float = 10.0
+
     # LLMs
     llm_primary: str = "google_genai:gemini-2.5-flash"
     llm_fallback: str | None = "groq:llama-3.3-70b-versatile"

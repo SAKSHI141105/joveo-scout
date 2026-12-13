@@ -186,3 +186,27 @@ def pay_dispersion(stats: SalaryStats) -> float | None:
         return None
     assert stats.p25 is not None and stats.p75 is not None
     return (stats.p75 - stats.p25) / stats.median
+
+
+def convert_salary(
+    stats: SalaryStats, rate: float, currency: str, date: str, source: str
+) -> SalaryStats:
+    """Multiply every money figure by one rate. Counts and shares do not change."""
+
+    def times(value: float | None) -> float | None:
+        return None if value is None else value * rate
+
+    return stats.model_copy(
+        update={
+            "currency": currency,
+            "median": times(stats.median),
+            "p25": times(stats.p25),
+            "p75": times(stats.p75),
+            "minimum": times(stats.minimum),
+            "maximum": times(stats.maximum),
+            "converted_from": stats.currency,
+            "fx_rate": rate,
+            "fx_date": date,
+            "fx_source": source,
+        }
+    )

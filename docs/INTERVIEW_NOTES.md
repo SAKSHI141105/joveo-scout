@@ -190,3 +190,11 @@ Searches default to the last 60 days, not 30, so the outlook can see which ads s
 "Runs without a user id never touch memory. Otherwise every anonymous visitor to the deployed site would share one preference."
 
 "The Store sits in its own SQLite file, so a long run holding the checkpointer's connection never blocks a preferences read. Swapping both for Postgres is a change in one builder function."
+
+## Currency conversion (E6)
+
+"Adzuna gives salaries in the country's own currency. If the user asked for another one, by name or through memory, compute_stats asks Frankfurter for the European Central Bank's daily rate and multiplies every money figure by it. Counts and shares do not change. The assumptions say the exact rate and the date it was published, so anyone can redo the sum."
+
+"It is one free call with no key, cached for the process, with one retry. If it fails, the brief keeps the local currency and the run notes say why. A missing exchange rate never stops a brief."
+
+"Conversion happens on the summary figures only. postings.json keeps each posting's own salary in its own currency, and the notes say so, so the evidence still matches the job board."
