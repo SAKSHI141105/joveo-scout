@@ -4,7 +4,7 @@
 
 The agent is a LangGraph `StateGraph` with a typed state, a SQLite checkpointer and a runtime context that carries the settings, the jobs provider and the models. Nodes are small async functions; routing functions are pure and read only state, so every branch is unit-testable.
 
-The flow is: parse the request, judge clarity, plan a search, let the model search with a tool, remove duplicates, decide whether there is enough data, analyse in parallel, compute the figures, write and check the brief.
+The flow is: parse the request, judge clarity, plan a search, let the model search with a tool, remove duplicates, decide whether there is enough data, analyse in parallel, compute the figures, write and check the brief. It runs from a CLI, or from a FastAPI server that streams each finished step as server-sent events to a Next.js page.
 
 Three choices carry most of the weight:
 
@@ -20,7 +20,11 @@ The agent asks only when guessing would change the result. `clarity_check` lets 
 
 A clear request such as "Data Analyst, Bangalore" asks nothing. "Engineer, Texas" asks which kind of engineer and which part of Texas. A location outside Adzuna's 19 countries gets one question to pick a covered place, then a clear stop instead of an empty brief.
 
-Every question and answer, every assumption and every widening of the search is listed in the brief's run notes, so the client can see what was decided on their behalf.
+A second, optional pause shows the search plan (titles, place, date range, target count) before any search. The user can approve, edit or cancel it; code checks every edit and sends a bad one back with the reason. It is on in the web app and off by default, so a clear request still goes straight through.
+
+The agent also remembers. A currency the user names is saved in a LangGraph Store under their user id and used in their next run, and salaries are converted with that day's ECB rate, stated in the brief.
+
+Every question and answer, every assumption and every widening of the search is listed in the brief's run notes, so the client can see what was decided on their behalf. In the web app, every headline number opens the postings behind it.
 
 ## Failure modes
 
@@ -31,6 +35,8 @@ Every question and answer, every assumption and every widening of the search is 
 | Malformed model output | Retry with the error, then the fallback model, then a safe default (default plan, title-match relevance, plain template). |
 | A batch too long for the model | Split in half once; a half that still fails is skipped and counted. |
 | Prompt injection in postings | Posting text sits in escaped `<posting>` blocks, the analysis call has no tools, and answers are checked against the ids sent. |
+| Exchange rate unavailable | Keeps the local currency and says why. |
+| A run fails part way | The checkpoint keeps every finished step; Try again resumes from there. |
 | Pay data that misleads | Predicted salaries excluded, periods converted and counted, outliers dropped, no band under 5 salaries. |
 
 Known limits: Adzuna gives snippets, not full text, so rare skills are undercounted; the outlook reads demand only, with no candidate supply data.
