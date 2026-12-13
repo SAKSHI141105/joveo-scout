@@ -70,7 +70,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Edge cases:** vague answer, empty answer, duplicate resume.
 - **Commit:** `feat(graph): add clarify interrupt and resume`
 
-### F1.5 Adzuna adapter `[ ]`
+### F1.5 Adzuna adapter `[x]`
 - **Goal:** `JobsProvider` port and Adzuna adapter with timeouts, backoff, budget and mapping to `Posting`.
 - **Files:** `ports/jobs.py`, `adapters/adzuna.py`, `tests/unit/test_adzuna_adapter.py`, `tests/fixtures/adzuna/*.json` (recorded from one real call, keys stripped).
 - **Acceptance:** maps fields including `salary_is_predicted`; retries 429 and 5xx with backoff; raises a typed error after 3 attempts; refuses calls past the budget.

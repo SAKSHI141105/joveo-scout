@@ -111,6 +111,31 @@ async def _run(
             return await drive(graph, first, config, ctx)
 
 
+async def _fetch(settings: Settings, what: str, where: str, country: str) -> int:
+    from scout.adapters.adzuna import AdzunaJobs
+    from scout.domain.models import JobQuery
+    from scout.ports.jobs import JobsProviderError
+
+    settings.require_adzuna()
+    jobs = AdzunaJobs(
+        settings.adzuna_app_id,
+        settings.adzuna_app_key.get_secret_value(),
+        timeout=settings.adzuna_timeout_seconds,
+        max_calls=1,
+    )
+    try:
+        page = await jobs.search(JobQuery(what=what, where=where, country=country))
+    except JobsProviderError as exc:
+        print(f"Search failed ({exc.kind}): {exc}", file=sys.stderr)
+        return 1
+    print(f"Adzuna reports {page.total_available} matching postings; got {len(page.postings)}.")
+    for posting in page.postings[:3]:
+        print(
+            f"  - {posting.title} | {posting.company or 'company not given'} | {posting.location}"
+        )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scout", description="Talent Market Scout")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -122,11 +147,17 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--until", default=None, help="stop after this node")
     p_resume = sub.add_parser("resume", help="resume a paused run")
     p_resume.add_argument("thread")
+    p_fetch = sub.add_parser("fetch", help="one raw jobs search, to check the Adzuna keys")
+    p_fetch.add_argument("what")
+    p_fetch.add_argument("where")
+    p_fetch.add_argument("country", help="two-letter code, e.g. in, us, gb")
     args = parser.parse_args(argv)
 
     settings = get_settings()
     configure_logging(settings.log_level)
     try:
+        if args.command == "fetch":
+            return asyncio.run(_fetch(settings, args.what, args.where, args.country))
         if args.command == "parse":
             settings = settings.model_copy(update={"checkpointer": "memory"})
             values = asyncio.run(

@@ -1,0 +1,44 @@
+{
+  "_synthetic": "Hand-written test data in Adzuna's response shape. Not real postings.",
+  "count": 1834,
+  "mean": 812345.67,
+  "results": [
+    {
+      "id": "1000000001",
+      "title": "Data Analyst",
+      "company": {"display_name": "Example Analytics Pvt Ltd"},
+      "location": {"display_name": "Bangalore, Karnataka", "area": ["India", "Karnataka", "Bangalore"]},
+      "created": "2026-12-01T09:30:00Z",
+      "redirect_url": "https://www.adzuna.in/land/ad/1000000001",
+      "description": "Work with SQL and Python to build dashboards in Power BI.",
+      "salary_min": 600000,
+      "salary_max": 900000,
+      "salary_is_predicted": "0",
+      "contract_time": "full_time",
+      "contract_type": "permanent",
+      "category": {"label": "IT Jobs"}
+    },
+    {
+      "id": "1000000002",
+      "title": "Senior Data Analyst",
+      "company": {"display_name": "Sample Retail Co"},
+      "location": {"display_name": "Bengaluru"},
+      "created": "2026-11-20T12:00:00Z",
+      "redirect_url": "https://www.adzuna.in/land/ad/1000000002",
+      "description": "Tableau, Excel and stakeholder reporting.",
+      "salary_min": 1200000,
+      "salary_max": 1200000,
+      "salary_is_predicted": "1"
+    },
+    {
+      "id": "1000000003",
+      "title": "Business Analyst",
+      "location": {"display_name": "Bangalore"},
+      "created": "not a date",
+      "description": "Requirements and SQL."
+    },
+    {
+      "title": "Item with no id is skipped"
+    }
+  ]
+}

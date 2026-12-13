@@ -81,3 +81,11 @@ Two details I hit while building it:
 - The checkpointer's serializer has an allow-list of our Pydantic models. A checkpoint can only rebuild types we listed, which is safer if a database file is ever tampered with, and it silences LangGraph's warning about unregistered types.
 
 The CLI uses the same `drive()` loop the tests use: stream node updates, and when the snapshot shows a pending interrupt, print the questions (a number picks an option), then resume. With SQLite, Ctrl+C at a question and `python -m scout resume <thread_id>` later picks up at the same question.
+
+## Adzuna adapter (F1.5)
+
+"Adzuna is behind a `JobsProvider` interface, so the graph never imports it. The adapter maps each result to our `Posting` model, including the `salary_is_predicted` flag: Adzuna sends it as the string '1' or '0', and when it's '1' the salary is Adzuna's own estimate, not the employer's, so we exclude it from salary stats later. Retries use tenacity: 3 attempts in total for 429, 5xx, timeouts and broken JSON, waiting for `Retry-After` when Adzuna sends it, otherwise 1s, 2s, 4s with jitter. Auth errors and bad requests fail at once, because retrying can't fix them. A per-run budget caps searches at 15."
+
+One thing I was careful about: Adzuna puts the API key in the query string, so error messages never include the URL, and the log formatter masks `app_key=` anyway. The tests check the key never appears in an error.
+
+The test fixture is labelled synthetic: I wrote it by hand in Adzuna's documented response shape because I had no key while building. It only tests field mapping; every sample and every number in a brief comes from real API runs.
