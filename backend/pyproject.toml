@@ -4,6 +4,7 @@ version = "0.0.1"
 description = "Talent Market Scout Agent: a LangGraph agent that turns a hiring request into an evidence-backed market brief."
 requires-python = ">=3.11"
 dependencies = [
+    "fastapi>=0.120",
     "httpx>=0.28",
     "langchain>=1.6",
     "langchain-core>=1.9",
@@ -15,6 +16,7 @@ dependencies = [
     "pydantic-settings>=2.10",
     "python-dotenv>=1.0",
     "tenacity>=9.0",
+    "uvicorn>=0.38",
 ]
 
 [dependency-groups]
