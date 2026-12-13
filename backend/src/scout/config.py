@@ -88,6 +88,7 @@ class Settings(BaseSettings):
     # Persistence
     checkpointer: Literal["memory", "sqlite"] = "sqlite"
     sqlite_path: Path = Path("./data/scout.sqlite")
+    output_dir: Path = Path("./out")
 
     # API
     api_cors_origins: str = "http://localhost:3000"

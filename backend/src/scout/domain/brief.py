@@ -47,7 +47,7 @@ class SalaryBand(BaseModel):
     high: float
     currency: str
     period: str = "year"
-    basis: str = "middle 50% (25th to 75th percentile) of disclosed salaries"
+    basis: str = "middle 50% of disclosed salaries, from the 25th to the 75th percentile"
 
 
 class Recommendations(BaseModel):

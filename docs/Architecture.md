@@ -104,9 +104,10 @@ The diagram is also exported from code (`graph.get_graph().draw_mermaid()`) into
 | `batch_results` | `list[BatchResult]` | `analyse_batch` (parallel) | `operator.add` | Per-batch LLM extraction. The reducer merges parallel writes safely. |
 | `merged_analysis` | `MergedAnalysis` | `merge_analysis` | overwrite | Relevant ids confirmed by the LLM, canonical skills per posting, work mode, seniority. |
 | `stats` | `MarketStats` | `compute_stats` | overwrite | Every number in the brief, each with the posting ids behind it. |
+| `brief_draft` | `BriefNarrative or None` | `write_brief` | overwrite | The model's wording, waiting for `validate_brief`. None means use the safe template. |
 | `brief_attempts` | `int` | `write_brief` | overwrite | Bounds the regenerate loop (max 2 attempts). |
 | `brief_feedback` | `str or None` | `validate_brief` | overwrite | Why the last draft failed, fed into the next attempt. |
-| `brief` | `MarketBrief` | `write_brief`, `finalize` | overwrite | The structured output. |
+| `brief` | `MarketBrief` | `validate_brief`, `finalize` | overwrite | The structured output. `finalize` adds the run notes. |
 | `brief_markdown` | `str` | `finalize` | overwrite | Rendered from `brief` by code, not by the LLM. |
 | `run_notes` | `list[str]` | any node | `operator.add` | Degradations, fallbacks, broaden notes, data caveats. |
 | `assumptions` | `list[str]` | any node | `operator.add` | Every assumption made (currency, period conversion, interpretation of a vague answer). |
@@ -247,6 +248,8 @@ The label is picked by code. The LLM writes only the one-line reason, from the s
 2. If parsing fails, append a message with the Pydantic validation error ("field `label` must be one of ...") and try once more.
 3. If it still fails, or the provider errors (429, 5xx, timeout), repeat steps 1 and 2 with the fallback model.
 4. If everything fails, raise `StructuredOutputError`. The calling node degrades and writes a run note naming the model and the error.
+
+**Which insights exist is decided by code** (`analysis/insights.py`): demand volume, recency (when postings carry dates), pay band or disclosure, top skills and seniority mix (when postings state a level). Each comes with its confidence, the count behind it, its evidence ids, the placeholders it may use and a plain safe wording.
 
 **The LLM never types a number.** `BriefNarrative` text fields use placeholders from an allowed list, for example `"Bangalore has {relevant_count} open Data Analyst roles, with a median of {salary_median}."`. Code fills placeholders from `stats` with proper formatting (INR in lakhs, USD with commas). `validate_brief` rejects any narrative that contains a digit outside a placeholder or an unknown placeholder, feeds the reason back once, and on a second failure uses a plain safe template. This is how "every number traces back to real postings" is enforced, not just hoped for.
 
