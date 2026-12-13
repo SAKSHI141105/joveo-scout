@@ -1,63 +1,138 @@
 # Talent Market Scout Agent
 
-A human-in-the-loop agent, built with LangGraph and LangChain, that turns a hiring request such as "Data Analyst, Bangalore" into an evidence-backed market brief: how many jobs are open, what they pay, which skills employers want, and how hard the role will be to hire.
+A human-in-the-loop agent, built with LangGraph and LangChain, that turns a hiring request such as "Data Analyst, Bangalore" into a market brief backed by real job postings: how many roles are open, what they pay, which skills employers ask for, and how hard the role will be to hire.
 
-> Status: planning complete, build not started. This README is a skeleton and fills in as features land.
+Every number in the brief is computed in Python from live postings and can be traced back to the postings behind it. The language model reads postings and writes the wording, but it is never allowed to type a number.
 
 ## What it does
 
-1. Reads a hiring request (role, location, optional seniority, work mode, currency).
-2. If the request is ambiguous, pauses and asks 1 to 3 questions, then resumes on the same thread.
-3. Plans a search and lets the model call a jobs search tool (Adzuna) to gather real postings.
-4. Removes duplicates; if there are too few relevant postings, broadens the search, at most twice.
-5. Analyses demand, pay and skills, in parallel batches when there are more than 200 postings.
-6. Writes a structured brief (JSON and Markdown) where every number traces back to real postings.
+1. **Understands the request.** Parses role, location, seniority, work mode and currency.
+2. **Asks only when it must.** A clear request runs straight through. A vague one ("Engineer, Texas") pauses with 1 to 3 questions, then resumes on the same thread, even after a restart.
+3. **Searches with a tool.** The model plans title variants and calls a `search_jobs` tool backed by the free Adzuna API. The tool returns a short summary to the model, while full postings go straight into state.
+4. **Broadens when data is thin.** After removing duplicates, if fewer than 30 postings match, it widens titles and dates, then the location, at most twice, then carries on and says the results are directional.
+5. **Analyses in parallel.** Postings are split into token-sized batches and read in parallel with LangGraph `Send`. Code then merges skill spellings and computes demand, pay, recency, confidence and the hiring outlook.
+6. **Writes a checked brief.** Summary, insights with confidence tags and posting counts, recommendations, hiring outlook and run notes, as JSON and Markdown.
 
-## Architecture
+## How it works
 
-See [docs/Architecture.md](docs/Architecture.md). Graph diagram: `docs/graph.mmd` (generated from code).
+```mermaid
+graph TD
+  START([start]) --> intake_parse --> clarity_check
+  clarity_check -->|clear| plan_search
+  clarity_check -->|vague| ask_user -->|answers| clarity_check
+  clarity_check -->|cannot run| finalize
+  plan_search --> fetch_agent
+  fetch_agent -->|tool calls| tools --> fetch_agent
+  fetch_agent -->|done| dedupe_and_filter --> sufficiency_check
+  sufficiency_check -->|too few, retries left| broaden_search --> fetch_agent
+  sufficiency_check ==>|Send per batch| analyse_batch --> merge_analysis
+  merge_analysis --> compute_stats --> write_brief --> validate_brief
+  validate_brief -->|rejected once| write_brief
+  validate_brief --> finalize --> END([end])
+```
+
+The full diagram is generated from code into [docs/graph.mmd](docs/graph.mmd). Design decisions are in [docs/Architecture.md](docs/Architecture.md) and the one-page write-up is [docs/WRITEUP.md](docs/WRITEUP.md).
+
+**The two decisions the agent makes**
+
+- **Clarify or proceed** (`clarity_check`): the model judges ambiguity and drafts questions; code caps them at 3 per round and 2 rounds, then proceeds on stated assumptions.
+- **Enough data or broaden** (`sufficiency_check`): pure code, based on title-matched postings and the search budget left.
+
+**Why the numbers can be trusted**
+
+- Salaries: predicted salaries are excluded, pay periods are converted to yearly figures and counted, and there is no band under 5 disclosed salaries.
+- Confidence: High needs 30 or more postings and a consistent signal, Medium is 10 to 29, Low is under 10. All thresholds are settings.
+- Wording: the model writes `{salary_median}`, not "₹9 lakh". A draft with a typed digit, an unknown placeholder or an invented title is rejected, regenerated once with the reason, then replaced by a plain template.
 
 ## Setup
 
-Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/) (free, open source).
+Needs Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). Everything used is free and open source, and every API has a free tier with no card required.
 
 ```bash
+git clone https://github.com/SAKSHI141105/joveo-scout.git
+cd joveo-scout
+cp .env.example .env
 cd backend
-uv sync                      # creates .venv and installs everything from uv.lock
-uv run pytest                # tests
-uv run ruff check . && uv run ruff format --check . && uv run mypy   # lint and types
-uv run pre-commit install --config ../.pre-commit-config.yaml       # git hooks
+uv sync
 ```
 
-The git hooks block secrets, PDF files and em dashes before they reach a commit.
+Then add three keys to `.env`:
 
-Running the agent itself comes in Phase 1:
+| Variable | Where to get it |
+|---|---|
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Free account at developer.adzuna.com |
+| `GOOGLE_API_KEY` | Free key at aistudio.google.com (Gemini 2.5 Flash, the primary model) |
+| `GROQ_API_KEY` | Optional free key at console.groq.com (Llama 3.3 70B, the fallback model) |
+
+Check the Adzuna keys with one search:
 
 ```bash
-cp .env.example .env        # add ADZUNA_APP_ID, ADZUNA_APP_KEY and one LLM key
-cd backend && uv run python -m scout run "Data Analyst, Bangalore"
+uv run python -m scout fetch "data analyst" "Bangalore" in
 ```
 
-## Environment variables
+## Run it
 
-See [.env.example](.env.example).
+```bash
+uv run python -m scout run "Data Analyst, Bangalore"
+uv run python -m scout run "Engineer, Texas"          # asks questions first
+uv run python -m scout parse "Engineer, Texas"        # only parse and judge the request
+uv run python -m scout resume <thread_id>             # pick up a paused run
+uv run python -m scout run "Nurse, Leeds" --out ../my-brief   # choose the output folder
+```
+
+Answer a question with an option number or your own words. Press Ctrl+C at a question to stop, then `resume` later: the run is saved in `data/scout.sqlite`.
+
+A finished run is saved in `out/<thread_id>/`:
+
+- `brief.md` and `brief.json`: the brief.
+- `questions.json`: the questions asked and the answers given.
+- `postings.json`: the relevant postings, so any figure can be checked by its posting ids.
 
 ## Samples
 
-`samples/clear-data-analyst-bangalore/` and `samples/ambiguous-engineer-texas/` (from real runs, added in Phase 3).
+Both were produced by real runs against the live APIs:
+
+- [samples/clear-data-analyst-bangalore](samples/clear-data-analyst-bangalore): a clear request, no questions asked.
+- [samples/ambiguous-engineer-texas](samples/ambiguous-engineer-texas): a vague request, with the questions and answers.
+
+[samples/README.md](samples/README.md) has the commands that produced them.
+
+## Tests and checks
+
+```bash
+uv run pytest                                   # unit and integration tests, no network
+uv run ruff check . && uv run ruff format --check . && uv run mypy
+uv run python scripts/smoke.py --limit 5        # live smoke run over tests/smoke/requests.txt
+```
+
+Tests never call live APIs: they use hand-written fakes and labelled synthetic fixtures. Git hooks (`uv run pre-commit install --config ../.pre-commit-config.yaml`) block secrets, PDF files and em dashes before a commit.
+
+## Configuration
+
+All settings are in [.env.example](.env.example) with their defaults. The ones you are most likely to change:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `LLM_PRIMARY` / `LLM_FALLBACK` | Gemini 2.5 Flash / Groq Llama 3.3 70B | Any LangChain `provider:model` string, including a local Ollama model |
+| `ADZUNA_MAX_CALLS_PER_RUN` | 15 | Searches per run, protects the free quota |
+| `MIN_RELEVANT_POSTINGS` | 30 | Below this the agent broadens |
+| `MAX_BROADEN_RETRIES` | 2 | How many times it may broaden |
+| `LLM_MAX_CONCURRENCY` | 2 | Parallel batch calls, kept low for free-tier rate limits |
+| `CONFIDENCE_HIGH_N`, `CONFIDENCE_MEDIUM_N` | 30, 10 | Confidence thresholds |
 
 ## Known limitations
 
-Filled in from real runs. Expected so far:
-- Adzuna returns description snippets, not full text, so skill counts reflect what is visible in snippets.
-- The hiring outlook is based on demand signals only; there is no candidate supply data.
+- Adzuna returns a short snippet of each posting, not the full text, so less common skills are undercounted. The brief says so.
+- The hiring outlook reads demand only (how many employers are hiring, for how long, at what pay spread). There is no candidate supply data.
+- Salary disclosure is low in some markets, India especially, so a band is often not possible. The brief reports the disclosure share instead of guessing.
+- Adzuna covers 19 countries. Other locations get one question to pick a covered one, then a clear stop.
+- `market_volume` is the largest total Adzuna reports for one search. Totals from overlapping searches cannot be added, so it is a floor, not a count.
 
 ## Docs
 
-- [Requirements trace](docs/REQUIREMENTS_TRACE.md)
-- [PRD](docs/PRD.md)
-- [Architecture](docs/Architecture.md)
-- [Rules](docs/Rules.md)
-- [Phases](docs/Phases.md)
-- [Design](docs/Design.md)
-- [Interview notes](docs/INTERVIEW_NOTES.md)
+- [PRD](docs/PRD.md): users, scope, requirements.
+- [Architecture](docs/Architecture.md): state, nodes, tools, thresholds, failure handling.
+- [Rules](docs/Rules.md): engineering rules and the edge-case playbook.
+- [Phases](docs/Phases.md): build plan and progress.
+- [Design](docs/Design.md): the web interface.
+- [Write-up](docs/WRITEUP.md) and [demo script](docs/DEMO_SCRIPT.md).
