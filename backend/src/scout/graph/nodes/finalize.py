@@ -7,6 +7,7 @@ from langgraph.runtime import Runtime
 from scout.domain.analysis import MarketStats, SalaryStats
 from scout.domain.brief import RunNotes
 from scout.graph.deps import ScoutContext
+from scout.graph.memory import remembers, save_prefs
 from scout.graph.nodes import Update
 from scout.graph.state import ScoutState
 from scout.render.markdown import render_brief, render_stop
@@ -71,10 +72,25 @@ def run_notes(state: ScoutState) -> RunNotes:
     )
 
 
+async def remember(state: ScoutState, runtime: Runtime[ScoutContext]) -> list[str]:
+    """Save a currency the user named, so their next run uses it without asking."""
+    code = state.get("display_currency")
+    user_id = state.get("user_id")
+    if state.get("currency_source") != "request" or not code or not remembers(user_id):
+        return []
+    if await save_prefs(runtime.store, user_id, {"currency": code}):
+        return [f"I'll show salaries in {code} in your next runs too."]
+    return []
+
+
 async def finalize(state: ScoutState, *, runtime: Runtime[ScoutContext]) -> Update:
+    saved = await remember(state, runtime)
+    notes = run_notes(state)
+    if saved:
+        notes = notes.model_copy(update={"assumptions": [*notes.assumptions, *saved]})
     brief = state.get("brief")
     if state.get("stop_reason") or brief is None:
         reason = state.get("stop_reason") or "The run ended before a brief could be written."
-        return {"brief_markdown": render_stop(reason, run_notes(state))}
-    brief = brief.model_copy(update={"run_notes": run_notes(state)})
+        return {"brief_markdown": render_stop(reason, notes)}
+    brief = brief.model_copy(update={"run_notes": notes})
     return {"brief": brief, "brief_markdown": render_brief(brief)}

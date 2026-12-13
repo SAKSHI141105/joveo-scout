@@ -62,6 +62,17 @@ COUNTRY_NAMES: dict[str, str] = {
 }
 
 
+# Currencies with a daily European Central Bank reference rate (what Frankfurter serves).
+# Every Adzuna country's currency is in this set.
+SUPPORTED_CURRENCIES = frozenset(
+    {
+        "AUD", "BGN", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP", "HKD",
+        "HUF", "IDR", "ILS", "INR", "ISK", "JPY", "KRW", "MXN", "MYR", "NOK", "NZD",
+        "PHP", "PLN", "RON", "SEK", "SGD", "THB", "TRY", "USD", "ZAR",
+    }
+)  # fmt: skip
+
+
 class ParsedRequest(BaseModel):
     """The hiring request as structured fields."""
 

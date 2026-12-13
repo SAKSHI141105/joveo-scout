@@ -18,6 +18,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode
 from langgraph.store.base import BaseStore
+from langgraph.store.memory import InMemoryStore
 from pydantic import BaseModel
 
 from scout.config import Settings
@@ -138,6 +139,20 @@ async def open_checkpointer(settings: Settings) -> AsyncIterator[BaseCheckpointS
     settings.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
     async with aiosqlite.connect(str(settings.sqlite_path)) as conn:
         yield AsyncSqliteSaver(conn, serde=make_serde())
+
+
+@asynccontextmanager
+async def open_store(settings: Settings) -> AsyncIterator[BaseStore]:
+    """Long-term memory. Its own SQLite file, so it never waits on the checkpointer's lock."""
+    if settings.checkpointer == "memory":
+        yield InMemoryStore()
+        return
+    from langgraph.store.sqlite.aio import AsyncSqliteStore
+
+    settings.store_path.parent.mkdir(parents=True, exist_ok=True)
+    async with AsyncSqliteStore.from_conn_string(str(settings.store_path)) as store:
+        await store.setup()
+        yield store
 
 
 def mermaid() -> str:

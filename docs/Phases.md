@@ -184,8 +184,9 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Acceptance:** Vercel frontend and Render backend live; README lists the link and free-tier limits (Render sleeps after inactivity, so the first request is slow; disk is temporary, so threads reset on restart).
 - **Commit:** `chore(deploy): add render and vercel config`
 
-### E5 Long-term memory with Store (bonus) `[ ]`
+### E5 Long-term memory with Store (bonus) `[x]`
 - **Acceptance:** stating "salaries in USD" once is remembered for that `user_id` in the next run; a preferences endpoint shows it.
+- **Built:** `graph/memory.py`, a SQLite store in its own file (`STORE_PATH`), CLI `--user`, `GET` and `PUT /api/users/{user_id}/preferences`. Anonymous runs never read or write memory.
 - **Commit:** `feat(memory): remember currency preference`
 
 ### E6 Currency conversion `[ ]`

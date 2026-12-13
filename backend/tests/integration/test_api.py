@@ -11,6 +11,7 @@ from typing import Any
 import httpx
 from fastapi import FastAPI
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.store.memory import InMemoryStore
 
 from scout.api.app import create_app
 from scout.api.sse import with_heartbeat
@@ -214,3 +215,27 @@ async def test_plan_approval_over_http() -> None:
         assert tail[0][1]["summary"] == "Stopped at the search plan."
         assert tail[-1] == ("done", tail[-1][1])
         assert tail[-1][1]["status"] == "stopped"
+
+
+async def test_preferences_round_trip() -> None:
+    store = InMemoryStore()
+    ctx = context_with(engineer_texas())
+    app = create_app(
+        settings=fake_settings(),
+        context_factory=lambda _s: ctx,
+        graph=build_graph(checkpointer=InMemorySaver(serde=make_serde()), store=store),
+        store=store,
+    )
+    async with app.router.lifespan_context(app):
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            url = "/api/users/sakshi/preferences"
+            assert (await client.get(url)).json() == {"currency": None}
+            assert (await client.put(url, json={"currency": "usd"})).json() == {"currency": "USD"}
+            assert (await client.get(url)).json() == {"currency": "USD"}
+            assert (await client.put(url, json={"currency": "XYZ"})).status_code == 422
+            assert (await client.put(url, json={"currency": None})).json() == {"currency": None}
+            bad = await client.put("/api/users/anonymous/preferences", json={"currency": "USD"})
+            assert bad.status_code == 400
+            run = await client.post("/api/runs", json={"request": "x", "user_id": "a b"})
+            assert run.status_code == 422
