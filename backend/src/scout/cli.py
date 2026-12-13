@@ -178,8 +178,10 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("request")
     p_run.add_argument("--thread", default=None, help="thread id (default: random)")
     p_run.add_argument("--until", default=None, help="stop after this node")
+    p_run.add_argument("--out", default=None, help="folder for the outputs (default: out/<thread>)")
     p_resume = sub.add_parser("resume", help="resume a paused run")
     p_resume.add_argument("thread")
+    p_resume.add_argument("--out", default=None, help="folder for the outputs")
     p_fetch = sub.add_parser("fetch", help="one raw jobs search, to check the Adzuna keys")
     p_fetch.add_argument("what")
     p_fetch.add_argument("where")
@@ -215,7 +217,8 @@ def main(argv: list[str] | None = None) -> int:
         request = args.request if args.command == "run" else None
         values = asyncio.run(_run(settings, request, thread_id, getattr(args, "until", None)))
         print(summarise(values))
-        written = write_outputs(values, settings.output_dir / thread_id)
+        folder = Path(args.out) if args.out else settings.output_dir / thread_id
+        written = write_outputs(values, folder)
         if written:
             print(f"Saved to {written[0].parent}: {', '.join(p.name for p in written)}")
         return 0
