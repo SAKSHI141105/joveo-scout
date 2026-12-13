@@ -18,3 +18,18 @@ class ScoutContext:
     settings: Settings
     jobs: JobsProvider
     models: ChatModels
+
+
+def build_context(settings: Settings) -> ScoutContext:
+    """Real clients for a run. Fails fast, naming any missing key."""
+    from scout.adapters.llm_factory import ModelSet
+
+    return ScoutContext(
+        settings=settings, jobs=_jobs(settings), models=ModelSet.from_settings(settings)
+    )
+
+
+def _jobs(settings: Settings) -> JobsProvider:
+    from scout.adapters.unavailable import UnavailableJobs
+
+    return UnavailableJobs()

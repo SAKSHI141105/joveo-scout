@@ -62,7 +62,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Edge cases:** empty input, role only, location only, unsupported country.
 - **Commit:** `feat(graph): add intake and clarity check`
 
-### F1.4 Clarify pause and resume with CLI `[ ]`
+### F1.4 Clarify pause and resume with CLI `[x]`
 - **Goal:** `ask_user` calls `interrupt()`; CLI shows questions and resumes with `Command(resume=...)`; SQLite checkpointer option.
 - **Files:** `graph/nodes/clarify.py`, `graph/builder.py`, `cli.py`, `tests/integration/test_clarify_pause.py`.
 - **Acceptance:** run pauses on "Engineer, Texas", resumes on the same `thread_id`, answers land in state; resume works from a fresh process with SQLite; vague answer triggers a second round, then an assumption.

@@ -71,3 +71,13 @@ Walkthrough: Gemini returns `count: "many"`, which fails validation. Try 2 sends
 "Two small LLM steps. Intake turns 'Engineer, Texas' into fields: role, location, country code, and only the seniority or work mode the user actually said. Clarity then asks one question: could a recruiter run a search from this and get one recognisable market? 'Data Analyst, Bangalore' yes; 'Engineer, Texas' no, because software and civil engineers are different markets. The model writes at most three questions with tap-able options, and it also writes how it would read the request if it had to go now. That second part is what lets the agent proceed honestly after two vague rounds: it records the assumption instead of asking forever."
 
 Code, not the model, owns the hard rules: the 3-question cap, the 2-round limit, filling the currency from the country, and the location check. If the country isn't one Adzuna covers, it asks once for a supported location, then stops with a message listing the supported countries. If the model is down, intake falls back to splitting on the comma, and clarity treats the request as clear unless the role or location is missing, and says so in the notes.
+
+## Pause and resume (F1.4)
+
+"`ask_user` calls `interrupt()` with the questions. The graph saves a checkpoint and hands the questions back; the process can even exit. To continue, the caller sends `Command(resume={"answers": {...}})` on the same thread_id. LangGraph reloads the checkpoint and reruns `ask_user` from its first line, and this time `interrupt()` returns the answers. Because the node reruns, nothing with side effects sits before the `interrupt()` call."
+
+Two details I hit while building it:
+- The answers are wrapped in `{"answers": ...}`. LangGraph treats a dict passed to `resume` as a map from interrupt id to value, so an empty `{}` (the user skipped every question) would look like "no resume value" and the run would just pause again. The wrapper removes that ambiguity.
+- The checkpointer's serializer has an allow-list of our Pydantic models. A checkpoint can only rebuild types we listed, which is safer if a database file is ever tampered with, and it silences LangGraph's warning about unregistered types.
+
+The CLI uses the same `drive()` loop the tests use: stream node updates, and when the snapshot shows a pending interrupt, print the questions (a number picks an option), then resume. With SQLite, Ctrl+C at a question and `python -m scout resume <thread_id>` later picks up at the same question.

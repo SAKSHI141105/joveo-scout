@@ -13,12 +13,17 @@ from typing import Any
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode
 from langgraph.store.base import BaseStore
+from pydantic import BaseModel
 
 from scout.config import Settings
+from scout.domain import analysis as domain_analysis
+from scout.domain import brief as domain_brief
+from scout.domain import models as domain_models
 from scout.graph import routing
 from scout.graph.deps import ScoutContext
 from scout.graph.nodes.analyse import analyse_batch
@@ -42,6 +47,7 @@ ScoutGraph = CompiledStateGraph[Any, Any, Any, Any]
 def build_graph(
     checkpointer: BaseCheckpointSaver[Any] | None = None,
     store: BaseStore | None = None,
+    interrupt_after: list[str] | None = None,
 ) -> ScoutGraph:
     g = StateGraph(ScoutState, context_schema=ScoutContext)
 
@@ -98,20 +104,40 @@ def build_graph(
     )
     g.add_edge("finalize", END)
 
-    return g.compile(checkpointer=checkpointer, store=store)
+    return g.compile(checkpointer=checkpointer, store=store, interrupt_after=interrupt_after)
+
+
+def checkpoint_types() -> list[tuple[str, str]]:
+    """Our Pydantic models that may appear in a checkpoint, for the serializer allow-list."""
+    allowed = []
+    for module in (domain_models, domain_analysis, domain_brief):
+        for name, obj in vars(module).items():
+            if (
+                isinstance(obj, type)
+                and issubclass(obj, BaseModel)
+                and obj.__module__ == (module.__name__)
+            ):
+                allowed.append((module.__name__, name))
+    return allowed
+
+
+def make_serde() -> JsonPlusSerializer:
+    """Checkpoints only load types we list, so a tampered checkpoint cannot build others."""
+    return JsonPlusSerializer(allowed_msgpack_modules=checkpoint_types())
 
 
 @asynccontextmanager
 async def open_checkpointer(settings: Settings) -> AsyncIterator[BaseCheckpointSaver[Any]]:
     """Memory for tests, SQLite for real runs so a paused run survives a restart."""
     if settings.checkpointer == "memory":
-        yield InMemorySaver()
+        yield InMemorySaver(serde=make_serde())
         return
+    import aiosqlite
     from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
     settings.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
-    async with AsyncSqliteSaver.from_conn_string(str(settings.sqlite_path)) as saver:
-        yield saver
+    async with aiosqlite.connect(str(settings.sqlite_path)) as conn:
+        yield AsyncSqliteSaver(conn, serde=make_serde())
 
 
 def mermaid() -> str:
