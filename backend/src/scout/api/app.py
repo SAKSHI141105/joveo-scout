@@ -124,7 +124,7 @@ def create_app(
         return StreamingResponse(
             body(),
             media_type="text/event-stream",
-            headers={"cache-control": "no-cache", "x-accel-buffering": "no"},
+            headers={"cache-control": "no-cache, no-transform", "x-accel-buffering": "no"},
         )
 
     async def snapshot_or_404(r: Runs, thread_id: str) -> Any:

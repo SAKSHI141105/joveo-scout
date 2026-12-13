@@ -48,6 +48,14 @@ The full diagram is generated from code into [docs/graph.mmd](docs/graph.mmd). D
 - Confidence: High needs 30 or more postings and a consistent signal, Medium is 10 to 29, Low is under 10. All thresholds are settings.
 - Wording: the model writes `{salary_median}`, not "₹9 lakh". A draft with a typed digit, an unknown placeholder or an invented title is rejected, regenerated once with the reason, then replaced by a plain template.
 
+## Run it in your browser (GitHub Codespaces)
+
+Nothing to install. The repo has a dev container that sets up Python, uv, Node and both apps.
+
+1. On the repo page, go to Settings, then Secrets and variables, then Codespaces, and add `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` and `GOOGLE_API_KEY` (and `GROQ_API_KEY` if you have one). They reach the Codespace as environment variables, so no `.env` file is needed.
+2. Press Code, then Codespaces, then Create codespace on main. The first start takes a few minutes.
+3. In the terminal, run `bash .devcontainer/start.sh`. Open the Ports tab and press the globe icon next to port 3000 to open the web app. The web app passes `/api` calls to the API on port 8000, so only port 3000 needs opening.
+
 ## Setup
 
 Needs Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). Everything used is free and open source, and every API has a free tier with no card required.
