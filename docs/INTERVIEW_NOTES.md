@@ -138,3 +138,15 @@ Searches default to the last 60 days, not 30, so the outlook can see which ads s
 "The outlook is one label from three rules checked in order, so it can never return two. I made one change to my own rule while testing: a high volume of fresh ads only counts as Competitive if it comes from at least 5 employers. Otherwise one company flooding the board would look like a hot market."
 
 "Recency shares are over postings that carry a date. An undated ad is left out rather than guessed. Every figure keeps its posting ids, so the UI can show which ads a number came from."
+
+## Batched analysis with Send, and the merge (F2.5)
+
+"After the sufficiency check the router returns one Send per batch. With the default budget a batch is 80 postings, so 250 postings become four tasks that run in the same step. Each task sees only its own payload: the role and its postings, never the whole state. Results land in a list with an add reducer, so parallel writes cannot overwrite each other. A run setting caps how many run at once, 2 by default, to stay inside free-tier rate limits."
+
+"I test that the fan-out is harmless: the same model answers, split into four batches or given as one, merge to exactly the same result."
+
+"Failures shrink the analysis instead of ending it. A batch that fails is retried once as two halves, because the usual cause is a batch too long for the model. A half that still fails is skipped and the brief says how many postings were left out. If every batch fails, relevance falls back to the title check and the brief says skills are missing."
+
+"Posting text is employer-written, so it is untrusted. It goes inside posting blocks with angle brackets escaped, so a snippet cannot close its block and pretend to be a new posting or an instruction. The model's answer is checked against the ids we sent, so an invented id is dropped. And the analysis call has no tools at all, so even a model that fell for an injection could only return wrong labels, which the schema limits."
+
+"The skill merge sends only spellings the alias map does not know, usually a short list, and trusts only groups made of strings it sent."

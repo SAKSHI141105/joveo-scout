@@ -94,7 +94,10 @@ async def _run(
     settings: Settings, request: str | None, thread_id: str, until: str | None
 ) -> dict[str, Any]:
     ctx = build_context(settings)
-    config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
+    config: RunnableConfig = {
+        "configurable": {"thread_id": thread_id},
+        "max_concurrency": settings.llm_max_concurrency,
+    }
     async with open_checkpointer(settings) as saver:
         graph = build_graph(checkpointer=saver, interrupt_after=[until] if until else None)
         if request is None:

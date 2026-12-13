@@ -47,10 +47,18 @@ class ScriptedModels:
     """Answers structured calls from a per-task script. Hand-written, not recorded output.
 
     Each entry is a value to return or an exception to raise. Every call is logged in `calls`.
+    Tasks listed in ``unavailable`` and absent from the script act like a model that is down,
+    so graph tests about earlier steps can run to the end without scripting the analysis.
     """
 
-    def __init__(self, script: dict[str, list[Any]], tool_turns: list[Any] | None = None) -> None:
+    def __init__(
+        self,
+        script: dict[str, list[Any]],
+        tool_turns: list[Any] | None = None,
+        unavailable: frozenset[str] = frozenset({"analyse", "merge_skills", "brief"}),
+    ) -> None:
         self.script = {task: list(steps) for task, steps in script.items()}
+        self.unavailable = unavailable
         self.calls: list[tuple[str, list[Any]]] = []
         self.tool_turns = list(tool_turns or [])
         self.tool_inputs: list[list[Any]] = []
@@ -59,6 +67,10 @@ class ScriptedModels:
         from scout.ports.llm import StructuredResult
 
         self.calls.append((task, list(messages)))
+        if task not in self.script and task in self.unavailable:
+            from scout.ports.llm import StructuredOutputError
+
+            raise StructuredOutputError(f"{task} is not scripted")
         steps = self.script.get(task)
         if not steps:
             raise AssertionError(f"no scripted answer left for {task}")
