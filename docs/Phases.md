@@ -54,7 +54,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Edge cases:** provider 429, timeout, missing key for fallback.
 - **Commit:** `feat(llm): add structured call with fallback`
 
-### F1.3 Intake and clarity check `[ ]`
+### F1.3 Intake and clarity check `[x]`
 - **Goal:** parse the request; decide clear or not; generate 1 to 3 questions.
 - **Files:** `graph/nodes/intake.py`, `graph/nodes/clarify.py`, `graph/prompts/intake.md`, `graph/prompts/clarity.md`, `tests/unit/test_intake.py`.
 - **Acceptance:** "Data Analyst, Bangalore" is clear with country `in`; "Engineer, Texas" is unclear with 2 questions; "Barista, Atlantis" flags an unsupported or unknown location.
