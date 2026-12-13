@@ -7,7 +7,13 @@ from typing import Literal, Protocol
 from scout.domain.models import JobPage, JobQuery
 
 ErrorKind = Literal[
-    "rate_limited", "timeout", "server_error", "auth", "bad_request", "bad_response"
+    "rate_limited",
+    "timeout",
+    "server_error",
+    "auth",
+    "bad_request",
+    "bad_response",
+    "budget_exhausted",
 ]
 
 

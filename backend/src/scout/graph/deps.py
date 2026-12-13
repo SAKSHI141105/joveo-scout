@@ -30,6 +30,12 @@ def build_context(settings: Settings) -> ScoutContext:
 
 
 def _jobs(settings: Settings) -> JobsProvider:
-    from scout.adapters.unavailable import UnavailableJobs
+    from scout.adapters.adzuna import AdzunaJobs
 
-    return UnavailableJobs()
+    settings.require_adzuna()
+    return AdzunaJobs(
+        settings.adzuna_app_id,
+        settings.adzuna_app_key.get_secret_value(),
+        timeout=settings.adzuna_timeout_seconds,
+        max_calls=settings.adzuna_max_calls_per_run,
+    )
