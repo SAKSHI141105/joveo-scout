@@ -98,6 +98,8 @@ class RecencyStats(BaseModel):
     share_7d: float = 0.0
     share_30d: float = 0.0
     stale_share: float = 0.0
+    fresh_ids: list[str] = Field(default_factory=list)
+    stale_ids: list[str] = Field(default_factory=list)
 
 
 class DemandStats(BaseModel):

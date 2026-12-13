@@ -211,7 +211,7 @@ The country is not a tool argument: it always comes from the search plan, so the
 
 **Skills** (`analysis/skills.py`): the LLM extracts skills per posting as written. Code normalizes (lowercase, strip, collapse spaces), applies a static alias map (`postgres`, `postgresql`, `psql` to `PostgreSQL`; `ms excel`, `excel` to `Excel`; `power bi`, `powerbi` to `Power BI`, and so on), then one LLM call clusters the remaining unknown variants, constrained so it can only map among strings it was given. Each posting contributes a skill at most once (a `set` per posting).
 
-**Demand** (`analysis/stats.py`): relevant count, distinct employers, top 5 employers with counts and shares, `market_volume` from Adzuna's total, recency (median age in days, share posted in the last 7 and 30 days).
+**Demand** (`analysis/stats.py`): relevant count, distinct employers (grouped case-insensitively; no company means no employer), top 5 employers with counts, shares and posting ids, `market_volume` as the largest total Adzuna reported for one search (totals from overlapping searches cannot be added), recency (median age in days, share posted in the last 7 and 30 days, fresh and stale posting ids). Recency shares are over dated postings only.
 
 **Confidence** (`analysis/confidence.py`), applied to every insight from its own sample size `n` and a consistency check:
 
@@ -234,7 +234,7 @@ Consistency per insight type: salary is consistent when `(P75 - P25) / median <=
 | `pay_dispersion` | `(P75 - P25) / median`, only with 5+ disclosed salaries |
 
 1. **Hard to fill** if `fresh_volume >= 20` and (`stale_share >= 0.4` or `pay_dispersion >= 0.6`): strong demand plus ads that stay open or stretched pay.
-2. **Competitive** if `employer_breadth >= 15` and `top3_share < 0.5`, or `fresh_volume >= 50`: many employers chasing the same profile.
+2. **Competitive** if `employer_breadth >= 15` and `top3_share < 0.5`, or `fresh_volume >= 50` from at least 5 employers: many employers chasing the same profile. One employer flooding the board does not count.
 3. **Favourable** otherwise.
 
 The label is picked by code. The LLM writes only the one-line reason, from the signals it is handed. The outlook also carries its own confidence from the relevant count.

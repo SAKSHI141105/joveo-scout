@@ -112,7 +112,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Edge cases:** casing, punctuation (`C++`, `C#`, `.NET`), empty lists.
 - **Commit:** `feat(analysis): add skill canonicalization`
 
-### F2.4 Demand stats, confidence and outlook `[ ]`
+### F2.4 Demand stats, confidence and outlook `[x]`
 - **Files:** `analysis/stats.py`, `analysis/confidence.py`, `analysis/outlook.py`, tests.
 - **Acceptance:** each threshold boundary unit tested; outlook returns exactly one label; every stat carries evidence ids.
 - **Verify:** `uv run pytest tests/unit/test_stats.py tests/unit/test_confidence.py tests/unit/test_outlook.py -v`.
