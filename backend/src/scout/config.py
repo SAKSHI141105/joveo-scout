@@ -1,0 +1,126 @@
+"""Typed settings loaded from environment variables and `.env`.
+
+Why a settings object: every tunable number (retries, thresholds, budgets) lives in one
+place, is validated at startup, and keys are `SecretStr` so they never print in logs.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+KNOWN_PROVIDERS = frozenset({"google_genai", "groq", "ollama", "anthropic", "openai"})
+
+# Which env var holds the key for each provider. Ollama runs locally and needs none.
+PROVIDER_KEY_VARS: dict[str, str] = {
+    "google_genai": "GOOGLE_API_KEY",
+    "groq": "GROQ_API_KEY",
+    "anthropic": "ANTHROPIC_API_KEY",
+    "openai": "OPENAI_API_KEY",
+}
+
+
+class ConfigError(RuntimeError):
+    """Raised when required configuration is missing. The message names the variable."""
+
+
+def provider_of(model: str) -> str:
+    """Return the provider part of a `provider:model` string."""
+    return model.split(":", 1)[0]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # Jobs data
+    adzuna_app_id: str = ""
+    adzuna_app_key: SecretStr = SecretStr("")
+    adzuna_max_calls_per_run: int = 15
+    adzuna_timeout_seconds: float = 10.0
+
+    # LLMs
+    llm_primary: str = "google_genai:gemini-2.5-flash"
+    llm_fallback: str | None = "groq:llama-3.3-70b-versatile"
+    llm_temperature: float = 0.0
+    llm_timeout_seconds: float = 60.0
+    google_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
+    anthropic_api_key: SecretStr | None = None
+    openai_api_key: SecretStr | None = None
+    ollama_base_url: str | None = None
+
+    # Agent behaviour
+    min_relevant_postings: int = 30
+    max_broaden_retries: int = 2
+    max_clarify_rounds: int = 2
+    batch_threshold: int = 200
+    batch_token_budget: int = 12000
+    max_tool_calls_per_round: int = 8
+    max_postings_to_analyse: int = 600
+    require_plan_approval: bool = False
+
+    # Persistence
+    checkpointer: Literal["memory", "sqlite"] = "sqlite"
+    sqlite_path: Path = Path("./data/scout.sqlite")
+
+    # API
+    api_cors_origins: str = "http://localhost:3000"
+
+    log_level: str = "INFO"
+
+    @field_validator("llm_primary", "llm_fallback")
+    @classmethod
+    def _known_provider(cls, value: str | None) -> str | None:
+        if value in (None, ""):
+            return None
+        if ":" not in value:
+            raise ValueError(f"model must look like 'provider:model', got {value!r}")
+        provider = provider_of(value)
+        if provider not in KNOWN_PROVIDERS:
+            raise ValueError(f"unknown provider {provider!r}; use one of {sorted(KNOWN_PROVIDERS)}")
+        return value
+
+    def key_for(self, provider: str) -> SecretStr | None:
+        """The API key for a provider, or None when the provider needs none."""
+        var = PROVIDER_KEY_VARS.get(provider)
+        if var is None:
+            return None
+        key: SecretStr | None = getattr(self, var.lower())
+        return key
+
+    def require_adzuna(self) -> None:
+        """Fail fast, naming the missing variable, before any network call."""
+        missing = [
+            name
+            for name, value in (
+                ("ADZUNA_APP_ID", self.adzuna_app_id),
+                ("ADZUNA_APP_KEY", self.adzuna_app_key.get_secret_value()),
+            )
+            if not value
+        ]
+        if missing:
+            raise ConfigError(f"Missing {', '.join(missing)}. Add it to your .env file.")
+
+    def require_llm(self) -> None:
+        """Check the primary model's key. A missing fallback key only disables the fallback."""
+        provider = provider_of(self.llm_primary)
+        var = PROVIDER_KEY_VARS.get(provider)
+        key = self.key_for(provider)
+        if var is not None and (key is None or not key.get_secret_value()):
+            raise ConfigError(
+                f"Missing {var} for LLM_PRIMARY={self.llm_primary}. Add it to your .env file."
+            )
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Settings are read once per process."""
+    return Settings()

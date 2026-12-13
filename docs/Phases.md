@@ -18,7 +18,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 
 ## Phase 0. Foundations
 
-### F0.1 Repo skeleton and tooling `[~]`
+### F0.1 Repo skeleton and tooling `[x]`
 - **Goal:** a backend package that installs, lints, type-checks and runs an empty test.
 - **Files:** `backend/pyproject.toml`, `backend/src/scout/__init__.py`, `backend/tests/test_smoke.py`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, `README.md`.
 - **Acceptance:** `uv sync`, `uv run pytest`, `uv run ruff check .`, `uv run mypy src` all pass locally and in CI. Pre-commit blocks a fake key.
@@ -26,7 +26,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Edge cases:** none.
 - **Commit:** `chore: scaffold backend package and tooling`
 
-### F0.2 Config and logging `[ ]`
+### F0.2 Config and logging `[x]`
 - **Goal:** typed settings from `.env`; JSON logs with `run_id` and `thread_id`.
 - **Files:** `config.py`, `logging.py`, `tests/unit/test_config.py`.
 - **Acceptance:** missing required key gives a clear startup error naming the variable; keys never appear in `repr` or logs.

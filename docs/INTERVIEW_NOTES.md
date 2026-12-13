@@ -49,3 +49,7 @@ One entry per component: how to explain it in about 60 seconds. Updated with eve
 ## Tooling (F0.1)
 
 "The backend is a normal Python package under `backend/src/scout`, managed with uv, which pins every dependency in `uv.lock` so anyone gets the exact same versions. Ruff does linting and formatting, mypy runs in strict mode so type mistakes fail fast, pytest runs the tests. Pre-commit hooks stop three things before they ever reach git: secrets (detect-secrets), PDF files, because the assessment must never be committed, and em dashes, our house style. GitHub Actions runs the same checks on every push, so main always stays green."
+
+## Config and logging (F0.2)
+
+"All settings come from one Pydantic `Settings` class that reads `.env`. Keys are `SecretStr`, so printing the settings shows `**********` instead of the key. If a key is missing, the app stops at startup with a message naming the exact variable, rather than failing halfway through a run. Logs are JSON, one object per line, and every line carries the `run_id` and `thread_id` from Python `contextvars`, which follow each async task, so I can grep one run's whole story. Adzuna puts its key in the URL, so a redaction filter masks `app_key=` in every log line, and httpx request logging is turned down."
