@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   description: "A hiring market brief from live job postings, for Joveo CSMs.",
 };
 
+// Runs before the page paints, so a saved dark theme never flashes light first.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("scout-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -22,7 +25,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${inter.variable} ${interTight.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen" suppressHydrationWarning>{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="min-h-screen" suppressHydrationWarning>
+        <div className="aurora" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        {children}
+      </body>
     </html>
   );
 }

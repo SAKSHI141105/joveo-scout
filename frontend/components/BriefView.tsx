@@ -3,6 +3,7 @@
 import { ConfidenceBadge, OutlookPill } from "./Badges";
 import { ChartCard, Employers, Freshness, Funnel, MixBar, SalaryRange, SkillBars } from "./Charts";
 import type { EvidenceRequest } from "./EvidenceDrawer";
+import { SeekerPanel } from "./SeekerPanel";
 import {
   AlertIcon,
   BandIcon,
@@ -45,8 +46,8 @@ const FIGURE_ICON: Record<string, React.ReactNode> = {
 };
 
 const DIMENSION: Record<Insight["dimension"], { name: string; icon: React.ReactNode; tone: string }> = {
-  demand: { name: "Demand", icon: <UsersIcon size={18} />, tone: "bg-data-teal/15 text-[#2f6f8a]" },
-  compensation: { name: "Pay", icon: <CoinsIcon size={18} />, tone: "bg-data-amber/15 text-[#875b22]" },
+  demand: { name: "Demand", icon: <UsersIcon size={18} />, tone: "bg-data-teal/15 text-tone-teal" },
+  compensation: { name: "Pay", icon: <CoinsIcon size={18} />, tone: "bg-data-amber/15 text-tone-amber" },
   skills: { name: "Skills", icon: <SparkIcon size={18} />, tone: "bg-data-indigo/15 text-data-indigo" },
 };
 
@@ -77,12 +78,12 @@ export function BriefView({ brief, markdown, onEvidence }: Props) {
               {brief.demo ? "From made-up demo postings" : "From live job postings"} · {generated}
             </p>
             {brief.demo && (
-              <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-med-fg">
+              <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-surface/95 px-3 py-1 text-xs font-semibold text-med-fg">
                 <AlertIcon size={14} /> Demo data, not real postings
               </p>
             )}
           </div>
-          <div className="w-full max-w-sm rounded-2xl bg-white/95 p-4 text-text shadow-[var(--shadow-card)] md:w-auto">
+          <div className="w-full max-w-sm rounded-2xl bg-surface/95 p-4 text-text shadow-[var(--shadow-card)] md:w-auto">
             <p className="text-xs font-medium uppercase tracking-wide text-text-subtle">Hiring outlook</p>
             <div className="mt-2 flex items-center gap-2">
               <OutlookPill label={outlook.label} />
@@ -177,6 +178,10 @@ export function BriefView({ brief, markdown, onEvidence }: Props) {
             </ChartCard>
           )}
         </div>
+      )}
+
+      {charts?.seeker && (
+        <SeekerPanel data={charts.seeker} skills={charts.skills} onOpen={onEvidence} />
       )}
 
       {/* Insights */}

@@ -5,6 +5,7 @@ import { BriefView, StopNotice } from "@/components/BriefView";
 import { EvidenceDrawer, type EvidenceRequest } from "@/components/EvidenceDrawer";
 import { PlanCard } from "@/components/PlanCard";
 import { QuestionCard } from "@/components/QuestionCard";
+import { ThemeToggle } from "@/components/Effects";
 import { AlertIcon, SparkIcon } from "@/components/Icons";
 import { Hero, RunBar } from "@/components/RequestBar";
 import { Timeline } from "@/components/Timeline";
@@ -143,6 +144,7 @@ export default function ScoutPage() {
                 Demo mode
               </span>
             )}
+            <ThemeToggle />
             {state.phase !== "idle" && (
               <button
                 onClick={() => {

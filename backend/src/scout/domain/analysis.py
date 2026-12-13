@@ -118,6 +118,24 @@ class DemandStats(BaseModel):
     market_volume_query: str | None = None
 
 
+class SeekerStats(BaseModel):
+    """What a student or fresher should know before applying, read from the ad text by rules.
+
+    Every list holds posting ids, so each count can be checked against the ads.
+    """
+
+    n_postings: int = 0
+    n_years_stated: int = 0
+    experience: list[CountItem] = Field(default_factory=list)
+    fresher_ids: list[str] = Field(default_factory=list)
+    fresher_share: float = 0.0
+    entry_ids: list[str] = Field(default_factory=list)
+    entry_mismatch_ids: list[str] = Field(default_factory=list)
+    stale_ids: list[str] = Field(default_factory=list)
+    red_flags: list[CountItem] = Field(default_factory=list)
+    red_flag_ids: list[str] = Field(default_factory=list)
+
+
 class MarketStats(BaseModel):
     """Every number in the brief comes from here."""
 
@@ -129,3 +147,4 @@ class MarketStats(BaseModel):
     titles: list[CountItem] = Field(default_factory=list)
     seniority_mix: list[CountItem] = Field(default_factory=list)
     work_mode_mix: list[CountItem] = Field(default_factory=list)
+    seeker: SeekerStats = Field(default_factory=SeekerStats)

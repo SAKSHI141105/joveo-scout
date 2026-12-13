@@ -39,6 +39,14 @@ Every question and answer, every assumption and every widening of the search is 
 | A run fails part way | The checkpoint keeps every finished step; Try again resumes from there. |
 | Pay data that misleads | Predicted salaries excluded, periods converted and counted, outliers dropped, no band under 5 salaries. |
 
+## Extras and how they map to the brief
+
+The core (graph, pause, tools, structured brief) came first. On top of it:
+
+- **Ad quality checks.** Rules in `analysis/seeker.py` count entry-level ads that ask for two or more years, ads that welcome freshers, ads older than 30 days, how many state pay, and phrases that job-scam advisories warn about (fees, deposits, WhatsApp or Telegram only). Each count carries posting ids. For a CSM this is ad quality next to competitors, which the assessment ties to the "Competitive" outlook ("pay and ad quality matter"). For students it answers the problems job-seeker surveys report most: ghost and stale ads, inflated experience asks, hidden pay and scams.
+- **Skills gap.** In the browser, a pasted skill list is compared with the most-asked skills. It only reorders counts the brief already has.
+- **Web app polish.** Light and dark themes, a CSS 3D hero and pointer-following card lights, written in the repo with no new dependency. They respect reduced motion and never change a number.
+
 Known limits: Adzuna gives snippets, not full text, so rare skills are undercounted; the outlook reads demand only, with no candidate supply data.
 
 ## What's next
