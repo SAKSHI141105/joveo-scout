@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowIcon, BriefcaseIcon, ClockIcon, LayersIcon, MapIcon } from "./Icons";
 import type { PlanPayload, SearchPlan } from "@/lib/types";
 
 interface Props {
@@ -28,14 +29,26 @@ export function PlanCard({ payload, onDecision }: Props) {
   return (
     <section
       aria-labelledby="plan-heading"
-      className="animate-rise rounded-[var(--radius-card)] bg-surface p-6 shadow-[var(--shadow-card)]"
+      className="animate-rise overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface shadow-[var(--shadow-float)]"
     >
-      <h2 id="plan-heading" className="text-xs font-medium uppercase tracking-wide text-text-subtle">
-        Search plan
-      </h2>
-      <p className="mt-1 text-sm text-text-muted">
-        Here is what I will search for. Change anything before I fetch postings.
-      </p>
+      <div className="bg-cta h-1.5" />
+      <div className="p-6 md:p-8">
+      <div className="flex items-start gap-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-med-bg text-med-fg">
+          <MapIcon />
+        </span>
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-text-subtle">
+            Search plan · the agent is waiting for your OK
+          </p>
+          <h2 id="plan-heading" className="mt-1 font-display text-2xl font-semibold text-ink-navy">
+            Here is what I will search for
+          </h2>
+          <p className="mt-1 text-sm text-text-muted">
+            Change anything before I fetch postings, or go ahead as it is.
+          </p>
+        </div>
+      </div>
       {payload.problem && (
         <p role="alert" className="mt-3 rounded-[var(--radius-chip)] bg-hard-bg px-3 py-2 text-sm text-hard-fg">
           {payload.problem}
@@ -43,17 +56,39 @@ export function PlanCard({ payload, onDecision }: Props) {
       )}
 
       {!editing ? (
-        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-          <dt className="text-text-subtle">Job titles</dt>
-          <dd>{plan.title_variants.join(", ")}</dd>
-          <dt className="text-text-subtle">Location</dt>
-          <dd>
-            {plan.location || "Whole country"} ({plan.country_code.toUpperCase()})
-          </dd>
-          <dt className="text-text-subtle">Posted in the last</dt>
-          <dd>{plan.max_days_old} days</dd>
-          <dt className="text-text-subtle">Aim for</dt>
-          <dd>{plan.target_postings} postings</dd>
+        <dl className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl bg-bg p-4 sm:col-span-2">
+            <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-text-subtle">
+              <BriefcaseIcon size={16} /> Job titles
+            </dt>
+            <dd className="mt-2 flex flex-wrap gap-1.5">
+              {plan.title_variants.map((t) => (
+                <span key={t} className="rounded-full bg-lavender-100 px-3 py-1 text-sm text-ink-navy">
+                  {t}
+                </span>
+              ))}
+            </dd>
+          </div>
+          <div className="rounded-2xl bg-bg p-4">
+            <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-text-subtle">
+              <MapIcon size={16} /> Location
+            </dt>
+            <dd className="mt-1 font-medium">
+              {plan.location || "Whole country"} ({plan.country_code.toUpperCase()})
+            </dd>
+          </div>
+          <div className="rounded-2xl bg-bg p-4">
+            <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-text-subtle">
+              <ClockIcon size={16} /> Posted in the last
+            </dt>
+            <dd className="mt-1 font-medium">{plan.max_days_old} days</dd>
+          </div>
+          <div className="rounded-2xl bg-bg p-4 sm:col-span-2">
+            <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-text-subtle">
+              <LayersIcon size={16} /> Aim for
+            </dt>
+            <dd className="mt-1 font-medium">{plan.target_postings} postings</dd>
+          </div>
         </dl>
       ) : (
         <div className="mt-4 space-y-4 text-sm">
@@ -174,12 +209,13 @@ export function PlanCard({ payload, onDecision }: Props) {
               type="button"
               autoFocus
               onClick={() => onDecision({ decision: "approve" })}
-              className="bg-cta rounded-[var(--radius-btn)] px-5 py-2 font-medium text-white"
+              className="bg-cta inline-flex items-center gap-2 rounded-xl px-6 py-2.5 font-medium text-white shadow-[0_6px_20px_rgb(77_68_218/0.3)]"
             >
-              Looks good
+              Looks good <ArrowIcon size={18} />
             </button>
           </>
         )}
+      </div>
       </div>
     </section>
   );

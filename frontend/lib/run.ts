@@ -132,3 +132,93 @@ export function activeLabel(state: RunState): string | null {
   if (state.phase !== "running") return null;
   return state.steps.length ? "Working on the next step" : "Starting the run";
 }
+
+export type StageStatus = "done" | "active" | "waiting" | "pending" | "failed";
+
+export interface Stage {
+  id: string;
+  label: string;
+  hint: string;
+  status: StageStatus;
+}
+
+// The run's big stages, in order. Each graph node belongs to one.
+export const STAGES: { id: string; label: string; hint: string; nodes: string[] }[] = [
+  {
+    id: "understand",
+    label: "Understand the request",
+    hint: "Reads the role and place, and asks if something is unclear",
+    nodes: ["intake_parse", "clarity_check", "ask_user"],
+  },
+  {
+    id: "plan",
+    label: "Plan the search",
+    hint: "Picks title variants, place and date range",
+    nodes: ["plan_search", "approve_plan"],
+  },
+  {
+    id: "search",
+    label: "Search job postings",
+    hint: "The agent calls the jobs search tool and removes duplicates",
+    nodes: ["fetch_agent", "tools", "dedupe_and_filter", "sufficiency_check", "broaden_search"],
+  },
+  {
+    id: "analyse",
+    label: "Analyse postings",
+    hint: "Reads postings in parallel batches, then computes every figure in code",
+    nodes: ["analyse_batch", "merge_analysis", "compute_stats"],
+  },
+  {
+    id: "write",
+    label: "Write and check the brief",
+    hint: "Wording is checked so that no number is made up",
+    nodes: ["write_brief", "validate_brief", "finalize"],
+  },
+];
+
+// Nodes after which the run moves on to the next stage.
+const STAGE_ENDS = new Set([
+  "clarity_check",
+  "plan_search",
+  "approve_plan",
+  "sufficiency_check",
+  "compute_stats",
+  "finalize",
+]);
+
+const STAGE_OF = new Map(STAGES.flatMap((s, i) => s.nodes.map((n) => [n, i] as const)));
+
+/** Where each stage stands, from the steps seen so far and the run's phase. */
+export function stages(state: RunState): Stage[] {
+  let reached = -1;
+  for (const step of state.steps) reached = Math.max(reached, STAGE_OF.get(step.node) ?? -1);
+  const finished = state.phase === "done" || state.phase === "stopped";
+  const pausedAt =
+    state.phase === "paused" ? (state.interrupt?.value.type === "plan" ? 1 : 0) : null;
+  // The stage under way: the one after the last finished node, unless that node ended its stage.
+  let current = Math.max(reached, 0);
+  const last = state.steps[state.steps.length - 1]?.node;
+  const lastStage = last === undefined ? undefined : STAGE_OF.get(last);
+  if (lastStage !== undefined && last !== undefined && STAGE_ENDS.has(last)) {
+    current = Math.min(lastStage + 1, STAGES.length - 1);
+  }
+  if (pausedAt !== null) current = pausedAt;
+
+  return STAGES.map((s, i) => {
+    let status: StageStatus;
+    if (finished) status = i <= reached || state.phase === "done" ? "done" : "pending";
+    else if (i < current) status = "done";
+    else if (i === current) {
+      if (state.phase === "error") status = "failed";
+      else if (pausedAt !== null) status = "waiting";
+      else status = state.phase === "running" ? "active" : "pending";
+    } else status = "pending";
+    return { id: s.id, label: s.label, hint: s.hint, status };
+  });
+}
+
+/** Share of stages done, for the progress bar. */
+export function progress(list: Stage[]): number {
+  const done = list.filter((s) => s.status === "done").length;
+  return Math.round((done / list.length) * 100);
+}

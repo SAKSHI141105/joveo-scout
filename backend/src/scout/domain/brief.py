@@ -12,6 +12,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from scout.domain.analysis import CountItem
 from scout.domain.models import QAPair
 
 Confidence = Literal["High", "Medium", "Low"]
@@ -86,6 +87,39 @@ class RunNotes(BaseModel):
     issues: list[str] = Field(default_factory=list)
 
 
+class SalaryChart(BaseModel):
+    """The spread of disclosed yearly pay, for the salary chart. Computed by code."""
+
+    currency: str
+    period: str = "year"
+    minimum: float
+    p25: float
+    median: float
+    p75: float
+    maximum: float
+    n_disclosed: int
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class FreshnessChart(BaseModel):
+    n_dated: int
+    share_7d: float
+    share_30d: float
+    stale_share: float
+    median_age_days: float | None = None
+
+
+class BriefCharts(BaseModel):
+    """Chart data for the web app, straight from the computed stats. No model involved."""
+
+    skills: list[CountItem] = Field(default_factory=list)
+    seniority: list[CountItem] = Field(default_factory=list)
+    work_mode: list[CountItem] = Field(default_factory=list)
+    employers: list[CountItem] = Field(default_factory=list)
+    salary: SalaryChart | None = None
+    freshness: FreshnessChart | None = None
+
+
 class MarketBrief(BaseModel):
     role: str
     location: str
@@ -96,4 +130,5 @@ class MarketBrief(BaseModel):
     hiring_outlook: HiringOutlook
     run_notes: RunNotes
     figures: list[KeyFigure] = Field(default_factory=list)
+    charts: BriefCharts = Field(default_factory=BriefCharts)
     demo: bool = False  # made-up postings from demo mode, never real data

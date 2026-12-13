@@ -30,3 +30,36 @@ export function safeUrl(url: string): string | null {
     return null;
   }
 }
+
+/** A short money label for charts: lakh for rupees, K or M elsewhere. */
+export function compactMoney(n: number, currency: string): string {
+  if (currency === "INR") {
+    if (n >= 1e7) return `₹${trim(n / 1e7)} Cr`;
+    if (n >= 1e5) return `₹${trim(n / 1e5)}L`;
+  }
+  try {
+    return new Intl.NumberFormat("en", {
+      style: currency ? "currency" : "decimal",
+      currency: currency || undefined,
+      notation: "compact",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 1,
+    }).format(n);
+  } catch {
+    return `${currency} ${Math.round(n)}`.trim();
+  }
+}
+
+function trim(n: number): string {
+  return n.toFixed(1).replace(/\.0$/, "");
+}
+
+export function percent(share: number): string {
+  return `${Math.round(share * 100)}%`;
+}
+
+/** "senior" becomes "Senior", "on_site" becomes "On site". */
+export function label(text: string): string {
+  const clean = text.replace(/[_-]+/g, " ").trim();
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
+}

@@ -5,10 +5,11 @@ import { BriefView, StopNotice } from "@/components/BriefView";
 import { EvidenceDrawer, type EvidenceRequest } from "@/components/EvidenceDrawer";
 import { PlanCard } from "@/components/PlanCard";
 import { QuestionCard } from "@/components/QuestionCard";
-import { RequestBar } from "@/components/RequestBar";
+import { AlertIcon, SparkIcon } from "@/components/Icons";
+import { Hero, RunBar } from "@/components/RequestBar";
 import { Timeline } from "@/components/Timeline";
 import { getCurrency, isDemo, resumeRun, setCurrency, startRun } from "@/lib/api";
-import { activeLabel, initialState, reducer } from "@/lib/run";
+import { activeLabel, initialState, reducer, stages } from "@/lib/run";
 import type { ScoutEvent } from "@/lib/types";
 
 const USER_KEY = "scout-user-id";
@@ -101,136 +102,184 @@ export default function ScoutPage() {
   const busy = state.phase === "running" || state.phase === "paused";
   const pending = state.interrupt?.value;
 
+  const status =
+    state.phase === "paused"
+      ? "Waiting for you"
+      : state.phase === "running"
+        ? "Working"
+        : state.phase === "done"
+          ? "Brief ready"
+          : state.phase === "error"
+            ? "Stopped by an error"
+            : state.phase === "stopped"
+              ? "Stopped"
+              : "";
+
   return (
     <>
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-4 md:px-12">
-          <p className="font-display text-lg font-semibold text-ink-navy">
-            Talent Market Scout
-            <span className="ml-2 text-sm font-normal text-text-subtle">built for Joveo CSMs</span>
-          </p>
-          {state.phase !== "idle" && (
-            <button
-              onClick={() => {
-                abort.current?.abort();
-                dispatch({ type: "reset" });
-              }}
-              className="rounded-[var(--radius-btn)] border border-text px-4 py-1.5 text-sm"
-            >
-              New run
-            </button>
-          )}
+      <header className="sticky top-0 z-40 border-b border-border/70 bg-bg/85 backdrop-blur">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-3 md:px-12">
+          <button
+            onClick={() => {
+              abort.current?.abort();
+              dispatch({ type: "reset" });
+            }}
+            className="flex items-center gap-3 text-left"
+            aria-label="Talent Market Scout, start a new run"
+          >
+            <span className="bg-cta grid size-9 place-items-center rounded-xl text-white shadow-[0_4px_14px_rgb(77_68_218/0.35)]">
+              <SparkIcon size={18} />
+            </span>
+            <span>
+              <span className="block font-display text-base font-semibold leading-5 text-ink-navy">
+                Talent Market Scout
+              </span>
+              <span className="block text-xs text-text-subtle">built for Joveo CSMs</span>
+            </span>
+          </button>
+          <div className="flex items-center gap-3">
+            {demo && (
+              <span className="hidden rounded-full bg-med-bg px-3 py-1 text-xs font-semibold text-med-fg sm:inline">
+                Demo mode
+              </span>
+            )}
+            {state.phase !== "idle" && (
+              <button
+                onClick={() => {
+                  abort.current?.abort();
+                  dispatch({ type: "reset" });
+                }}
+                className="bg-cta rounded-[var(--radius-btn)] px-4 py-2 text-sm font-medium text-white"
+              >
+                New run
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
       {demo && (
-        <p className="bg-med-bg px-6 py-2 text-center text-sm text-med-fg">
+        <p className="flex items-center justify-center gap-2 bg-med-bg px-6 py-2 text-center text-sm text-med-fg">
+          <AlertIcon size={16} className="shrink-0" />
           Demo mode: the postings are made up so you can try the app without API keys. They are
           not real job market data.
         </p>
       )}
 
-      <RequestBar
-        key={state.phase === "idle" ? "idle" : "used"}
-        busy={busy}
-        currency={currency}
-        onCurrency={changeCurrency}
-        onSubmit={start}
-      />
+      {state.phase === "idle" ? (
+        <Hero busy={busy} currency={currency} onCurrency={changeCurrency} onSubmit={start} />
+      ) : (
+        <>
+          <RunBar request={state.request} status={status} />
+          <main className="mx-auto max-w-[1200px] px-6 py-8 md:px-12">
+            <div className="grid gap-8 lg:grid-cols-[340px_1fr]">
+              <aside className="lg:sticky lg:top-20 lg:self-start">
+                <Timeline stages={stages(state)} steps={state.steps} searches={state.searches} />
+                {slowStart && (
+                  <p className="mt-4 rounded-2xl bg-med-bg p-4 text-sm text-med-fg" role="status">
+                    Waking the server. The free host sleeps when idle, so the first run can take
+                    up to a minute.
+                  </p>
+                )}
+              </aside>
 
-      <main className="mx-auto max-w-[1200px] px-6 py-10 md:px-12">
-        {state.phase === "idle" ? (
-          <section className="grid gap-6 text-sm text-text-muted md:grid-cols-3">
-            <p>
-              <strong className="block text-text">Ask in plain words.</strong>
-              &ldquo;Data Analyst, Bangalore&rdquo; or &ldquo;Engineer, Texas&rdquo;. If something
-              is unclear, I ask up to three short questions first.
-            </p>
-            <p>
-              <strong className="block text-text">Every number is checked.</strong>
-              Figures are computed from the postings in code, and each one opens the ads behind it.
-            </p>
-            <p>
-              <strong className="block text-text">Honest about gaps.</strong>
-              Each finding shows its confidence, and the run notes say what was assumed or missing.
-            </p>
-          </section>
-        ) : (
-          <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
-            <aside>
-              <p className="mb-4 text-sm">
-                <span className="text-text-subtle">Request:</span>{" "}
-                <span className="font-medium">{state.request}</span>
-              </p>
-              <Timeline
-                steps={state.steps}
-                active={activeLabel(state)}
-                searches={state.searches}
-                failed={state.phase === "error"}
-              />
-              {slowStart && (
-                <p className="mt-4 text-sm text-text-muted" role="status">
-                  Waking the server. The free host sleeps when idle, so the first run can take up
-                  to a minute.
-                </p>
-              )}
-            </aside>
-
-            <div className="min-w-0 space-y-6">
-              {state.phase === "paused" && pending?.type === "clarify" && (
-                <QuestionCard
-                  key={state.interrupt?.id}
-                  payload={pending}
-                  onAnswer={(answers) => resume({ answers })}
-                />
-              )}
-              {state.phase === "paused" && pending?.type === "plan" && (
-                <PlanCard key={state.interrupt?.id} payload={pending} onDecision={resume} />
-              )}
-              {state.phase === "running" && (
-                <p className="text-sm text-text-muted">
-                  Working on it. Searches and analysis usually take under a minute.
-                </p>
-              )}
-              {state.phase === "done" && state.brief && state.threadId && (
-                <BriefView brief={state.brief} markdown={state.markdown} onEvidence={setEvidence} />
-              )}
-              {(state.phase === "stopped" || (state.phase === "done" && !state.brief)) && (
-                <StopNotice markdown={state.markdown} />
-              )}
-              {state.phase === "error" && (
-                <section
-                  role="alert"
-                  className="rounded-[var(--radius-card)] bg-hard-bg p-6 text-hard-fg"
-                >
-                  <p className="font-medium">The run did not finish.</p>
-                  <p className="mt-1 text-sm">{state.error}</p>
-                  <div className="mt-4 flex gap-2">
-                    {state.threadId && (
+              <div className="min-w-0 space-y-6">
+                {state.phase === "paused" && pending?.type === "clarify" && (
+                  <QuestionCard
+                    key={state.interrupt?.id}
+                    payload={pending}
+                    onAnswer={(answers) => resume({ answers })}
+                  />
+                )}
+                {state.phase === "paused" && pending?.type === "plan" && (
+                  <PlanCard key={state.interrupt?.id} payload={pending} onDecision={resume} />
+                )}
+                {state.phase === "running" && (
+                  <Working
+                    label={stages(state).find((s) => s.status === "active")?.label ?? activeLabel(state)}
+                  />
+                )}
+                {state.phase === "done" && state.brief && state.threadId && (
+                  <BriefView brief={state.brief} markdown={state.markdown} onEvidence={setEvidence} />
+                )}
+                {(state.phase === "stopped" || (state.phase === "done" && !state.brief)) && (
+                  <StopNotice markdown={state.markdown} />
+                )}
+                {state.phase === "error" && (
+                  <section
+                    role="alert"
+                    className="animate-rise rounded-[var(--radius-card)] border border-hard-fg/20 bg-hard-bg p-6 text-hard-fg"
+                  >
+                    <p className="flex items-center gap-2 font-display text-lg font-semibold">
+                      <AlertIcon /> The run did not finish
+                    </p>
+                    <p className="mt-1 text-sm">{state.error}</p>
+                    <div className="mt-4 flex gap-2">
+                      {state.threadId && (
+                        <button
+                          onClick={() => resume()}
+                          className="rounded-[var(--radius-btn)] bg-surface px-4 py-2 text-sm font-medium text-text"
+                        >
+                          Try again
+                        </button>
+                      )}
                       <button
-                        onClick={() => resume()}
-                        className="rounded-[var(--radius-btn)] bg-surface px-4 py-2 text-sm text-text"
+                        onClick={() => dispatch({ type: "reset" })}
+                        className="rounded-[var(--radius-btn)] px-4 py-2 text-sm underline"
                       >
-                        Try again
+                        Start over
                       </button>
-                    )}
-                    <button
-                      onClick={() => dispatch({ type: "reset" })}
-                      className="rounded-[var(--radius-btn)] px-4 py-2 text-sm underline"
-                    >
-                      Start over
-                    </button>
-                  </div>
-                </section>
-              )}
+                    </div>
+                  </section>
+                )}
+              </div>
             </div>
-          </div>
-        )}
-      </main>
+          </main>
+        </>
+      )}
+
+      <footer className="mx-auto max-w-[1200px] px-6 py-10 text-xs text-text-subtle md:px-12">
+        Job data from Adzuna. Figures are computed in code from the postings, and each one links to
+        its evidence. Not an official Joveo product.
+      </footer>
 
       {state.threadId && (
         <EvidenceDrawer threadId={state.threadId} request={evidence} onClose={closeEvidence} />
       )}
     </>
+  );
+}
+
+/** What the main panel shows while the agent works: the current step and a sketch of the brief. */
+function Working({ label }: { label: string | null }) {
+  return (
+    <section aria-busy="true" className="space-y-4">
+      <div className="flex items-center gap-3 rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-[var(--shadow-card)]">
+        <span className="relative grid size-10 place-items-center">
+          <span className="bg-cta absolute inset-0 animate-ping rounded-full opacity-20" />
+          <span className="bg-cta relative size-3 rounded-full" />
+        </span>
+        <div>
+          <p className="font-medium" role="status">
+            {label ?? "Working"}
+          </p>
+          <p className="text-sm text-text-muted">
+            Searches and analysis usually take under a minute.
+          </p>
+        </div>
+      </div>
+      <div aria-hidden="true" className="space-y-4">
+        <div className="skeleton h-40 rounded-[var(--radius-card)]" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton h-28 rounded-[var(--radius-card)]" />
+          ))}
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="skeleton h-52 rounded-[var(--radius-card)]" />
+          <div className="skeleton h-52 rounded-[var(--radius-card)]" />
+        </div>
+      </div>
+    </section>
   );
 }

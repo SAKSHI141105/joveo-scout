@@ -17,8 +17,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${interTight.variable}`}>
-      <body className="min-h-screen">{children}</body>
+    <html
+      lang="en"
+      className={`${inter.variable} ${interTight.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen" suppressHydrationWarning>{children}</body>
     </html>
   );
 }

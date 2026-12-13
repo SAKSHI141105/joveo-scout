@@ -25,3 +25,13 @@ describe("format", () => {
     expect(safeUrl("not a url")).toBeNull();
   });
 });
+
+describe("chart labels", () => {
+  it("writes rupees in lakh and other money in K", async () => {
+    const { compactMoney, percent, label } = await import("../lib/format");
+    expect(compactMoney(1_050_000, "INR")).toBe("₹10.5L");
+    expect(compactMoney(107_000, "USD")).toBe("$107K");
+    expect(percent(0.414)).toBe("41%");
+    expect(label("on_site")).toBe("On site");
+  });
+});
