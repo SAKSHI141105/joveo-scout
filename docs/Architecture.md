@@ -117,26 +117,35 @@ Domain models (in `domain/models.py` and `domain/brief.py`):
 class ParsedRequest(BaseModel):
     role: str
     location: str
-    country_code: str | None        # Adzuna country, e.g. "in", "us"
-    seniority: Literal["intern","junior","mid","senior","lead","any"] | None
-    work_mode: Literal["onsite","remote","hybrid","any"] | None
-    currency: str | None            # ISO 4217, from user or Store
+    country_code: str | None  # Adzuna country, e.g. "in", "us"
+    seniority: Literal["intern", "junior", "mid", "senior", "lead", "any"] | None
+    work_mode: Literal["onsite", "remote", "hybrid", "any"] | None
+    currency: str | None  # ISO 4217, from user or Store
+
 
 class SearchPlan(BaseModel):
-    title_variants: list[str]       # 1 to 5, e.g. ["data analyst","business analyst"]
-    location: str                   # Adzuna "where"
+    title_variants: list[str]  # 1 to 5, e.g. ["data analyst","business analyst"]
+    location: str  # Adzuna "where"
     country_code: str
     distance_km: int | None
-    max_days_old: int               # default 30
-    target_postings: int            # default 150
+    max_days_old: int  # default 30
+    target_postings: int  # default 150
+
 
 class Posting(BaseModel):
-    id: str                         # "adzuna:4512345678"
-    title: str; company: str | None; location: str
-    created_at: datetime; url: str; snippet: str
-    salary_min: float | None; salary_max: float | None
-    salary_is_predicted: bool; currency: str
-    contract_time: str | None; contract_type: str | None
+    id: str  # "adzuna:4512345678"
+    title: str
+    company: str | None
+    location: str
+    created_at: datetime
+    url: str
+    snippet: str
+    salary_min: float | None
+    salary_max: float | None
+    salary_is_predicted: bool
+    currency: str
+    contract_time: str | None
+    contract_type: str | None
 ```
 
 ## 5. Node contracts
@@ -241,32 +250,42 @@ The final `MarketBrief` is assembled by code from `stats` plus the narrative:
 
 ```python
 class Insight(BaseModel):
-    id: str; dimension: Literal["demand","compensation","skills"]
-    finding: str                         # filled narrative
-    confidence: Literal["High","Medium","Low"]
-    postings_count: int                  # n behind this finding
-    evidence_ids: list[str]              # posting ids, for the evidence drawer
+    id: str
+    dimension: Literal["demand", "compensation", "skills"]
+    finding: str  # filled narrative
+    confidence: Literal["High", "Medium", "Low"]
+    postings_count: int  # n behind this finding
+    evidence_ids: list[str]  # posting ids, for the evidence drawer
+
 
 class Recommendations(BaseModel):
-    job_title: str                       # chosen by LLM from observed titles only
-    salary_band: SalaryBand | None       # P25 to P75, None when under 5 disclosed
-    top_skills: list[str]                # top 5 by count, from code
+    job_title: str  # chosen by LLM from observed titles only
+    salary_band: SalaryBand | None  # P25 to P75, None when under 5 disclosed
+    top_skills: list[str]  # top 5 by count, from code
+
 
 class HiringOutlook(BaseModel):
-    label: Literal["Favourable","Competitive","Hard to fill"]
-    reason: str                          # one line, max 160 chars
-    confidence: Literal["High","Medium","Low"]
+    label: Literal["Favourable", "Competitive", "Hard to fill"]
+    reason: str  # one line, max 160 chars
+    confidence: Literal["High", "Medium", "Low"]
+
 
 class RunNotes(BaseModel):
     questions_and_answers: list[QAPair]
-    postings_fetched: int; postings_unique: int
-    postings_relevant: int; postings_analysed: int
-    broaden_attempts: list[str]; assumptions: list[str]
-    issues: list[str]                    # API errors, fallbacks, data caveats
+    postings_fetched: int
+    postings_unique: int
+    postings_relevant: int
+    postings_analysed: int
+    broaden_attempts: list[str]
+    assumptions: list[str]
+    issues: list[str]  # API errors, fallbacks, data caveats
+
 
 class MarketBrief(BaseModel):
-    role: str; location: str; generated_at: datetime
-    summary: str                         # 2 to 3 sentences, validated
+    role: str
+    location: str
+    generated_at: datetime
+    summary: str  # 2 to 3 sentences, validated
     insights: list[Insight]
     recommendations: Recommendations
     hiring_outlook: HiringOutlook
@@ -302,9 +321,13 @@ Example: `"Engineer, Texas"` on `thread_id = "t-42"`, with the SQLite checkpoint
 **Step 4. `ask_user` pauses.**
 ```python
 def ask_user(state):
-    answers = interrupt({"type": "clarify", "questions": state["clarification_questions"]})
-    return {"clarification_answers": pair(state["clarification_questions"], answers),
-            "clarify_rounds": state["clarify_rounds"] + 1}
+    answers = interrupt(
+        {"type": "clarify", "questions": state["clarification_questions"]}
+    )
+    return {
+        "clarification_answers": pair(state["clarification_questions"], answers),
+        "clarify_rounds": state["clarify_rounds"] + 1,
+    }
 ```
 `interrupt()` raises internally. LangGraph saves checkpoint 3 with `ask_user` marked as the pending task and the payload stored as an `Interrupt`. The stream yields `{"__interrupt__": [Interrupt(value={...questions...}, id="...")]}` and the call returns. The process can now stop completely; the paused run lives in SQLite.
 

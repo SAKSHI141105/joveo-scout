@@ -19,12 +19,23 @@ See [docs/Architecture.md](docs/Architecture.md). Graph diagram: `docs/graph.mmd
 
 ## Setup
 
-Coming in Phase 0. Planned:
+Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/) (free, open source).
+
+```bash
+cd backend
+uv sync                      # creates .venv and installs everything from uv.lock
+uv run pytest                # tests
+uv run ruff check . && uv run ruff format --check . && uv run mypy   # lint and types
+uv run pre-commit install --config ../.pre-commit-config.yaml       # git hooks
+```
+
+The git hooks block secrets, PDF files and em dashes before they reach a commit.
+
+Running the agent itself comes in Phase 1:
 
 ```bash
 cp .env.example .env        # add ADZUNA_APP_ID, ADZUNA_APP_KEY and one LLM key
-cd backend && uv sync
-uv run python -m scout run "Data Analyst, Bangalore"
+cd backend && uv run python -m scout run "Data Analyst, Bangalore"
 ```
 
 ## Environment variables

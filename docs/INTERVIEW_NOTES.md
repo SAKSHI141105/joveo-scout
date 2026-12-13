@@ -45,3 +45,7 @@ One entry per component: how to explain it in about 60 seconds. Updated with eve
 - *What if the user answers "any"?* One more narrower question, then proceed with a stated assumption.
 - *Why Gemini Flash primary?* Higher free tokens-per-minute and a big context window, which suits batch analysis; Groq is the fast fallback.
 - *What's the weakest part?* Adzuna gives snippets only, so skills are undercounted; and outlook has no supply side.
+
+## Tooling (F0.1)
+
+"The backend is a normal Python package under `backend/src/scout`, managed with uv, which pins every dependency in `uv.lock` so anyone gets the exact same versions. Ruff does linting and formatting, mypy runs in strict mode so type mistakes fail fast, pytest runs the tests. Pre-commit hooks stop three things before they ever reach git: secrets (detect-secrets), PDF files, because the assessment must never be committed, and em dashes, our house style. GitHub Actions runs the same checks on every push, so main always stays green."
