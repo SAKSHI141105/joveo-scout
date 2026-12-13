@@ -64,6 +64,16 @@ class HiringOutlook(BaseModel):
     signals: dict[str, float | int | None] = Field(default_factory=dict)
 
 
+class KeyFigure(BaseModel):
+    """A headline number for the UI's stat tiles. Computed and formatted by code."""
+
+    id: str
+    label: str
+    value: str
+    confidence: Confidence
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
 class RunNotes(BaseModel):
     questions_and_answers: list[QAPair] = Field(default_factory=list)
     postings_fetched: int = 0
@@ -85,3 +95,4 @@ class MarketBrief(BaseModel):
     recommendations: Recommendations
     hiring_outlook: HiringOutlook
     run_notes: RunNotes
+    figures: list[KeyFigure] = Field(default_factory=list)
