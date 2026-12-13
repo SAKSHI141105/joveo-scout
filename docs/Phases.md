@@ -105,7 +105,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Edge cases:** min only, max only, min greater than max, zero, absurd outliers.
 - **Commit:** `feat(analysis): add salary normalization`
 
-### F2.3 Skill canonicalization and counting `[ ]`
+### F2.3 Skill canonicalization and counting `[x]`
 - **Files:** `analysis/skills.py`, `tests/unit/test_skills.py`.
 - **Acceptance:** "Postgres" and "PostgreSQL" merge; a skill repeated in one posting counts once; ordering is stable.
 - **Verify:** `uv run pytest tests/unit/test_skills.py -v`.

@@ -122,3 +122,9 @@ Searches default to the last 60 days, not 30, so the outlook can see which ads s
 "The pay period is decided in a fixed order. If the model read an explicit period in the text, that wins. Next comes a strict text check: a period word only counts beside a number, like '45/hr' or '35k p.a.', so 'daily standups' or 'monthly reports' never turn a salary into a daily rate. Last comes a guess from the size of the number for that currency, for example under 200 US dollars is hourly. Every conversion and every guess is counted, so the brief can say 'two salaries were converted from hourly'."
 
 "Median and the middle 50% use Python's statistics.quantiles with the inclusive method. Under 5 disclosed salaries there is no band at all, only the lowest and highest figure, because a median of three ads is not a market rate. Values more than five times away from the median are dropped and counted, which catches a one-rupee typo or a figure with extra zeros."
+
+## Skill canonicalization (F2.3)
+
+"The model copies skills as the posting writes them, so one market can list 'Postgres', 'PostgreSQL' and 'psql'. Code fixes that in three steps. First a plain cleanup: lowercase, single spaces, wrapping punctuation removed, while names like C++, C# and .NET keep their symbols. Then a fixed alias map for the common cases. Whatever is still unknown goes to the model once, as a list, and it may only group strings from that list. If it invents a name or picks a label that is not one of its own variants, that group is ignored."
+
+"Counting is per posting, not per mention. A posting that says SQL three times counts once, so a share reads as 'asked for in 75% of postings'. The list is sorted by count, then name, so the same postings always give the same order. Each skill keeps the ids of the postings that asked for it, which is how anyone can check a number against the source."
