@@ -188,3 +188,29 @@ async def test_heartbeat_when_quiet() -> None:
     chunks = [chunk async for chunk in with_heartbeat(slow(), every=0.01)]
     assert chunks[0].startswith("event: heartbeat")
     assert chunks[-1].startswith("event: done")
+
+
+async def test_plan_approval_over_http() -> None:
+    da_blr = {"role": "Data Analyst", "location": "Bangalore", "country_code": "in"}
+    models = ScriptedModels(
+        {
+            "intake": [da_blr],
+            "clarity": [{"clear": True, "refined": da_blr}],
+            "plan": [plan_for(da_blr)],
+        }
+    )
+    async with client_for(models) as (client, _):
+        response = await client.post(
+            "/api/runs", json={"request": "Data Analyst, Bangalore", "require_plan_approval": True}
+        )
+        events = parse(response.text)
+        thread_id = events[0][1]["thread_id"]
+        assert events[-1][0] == "interrupt"
+        assert events[-1][1]["value"]["type"] == "plan"
+        resumed = await client.post(
+            f"/api/runs/{thread_id}/resume", json={"resume": {"decision": "cancel"}}
+        )
+        tail = parse(resumed.text)
+        assert tail[0][1]["summary"] == "Stopped at the search plan."
+        assert tail[-1] == ("done", tail[-1][1])
+        assert tail[-1][1]["status"] == "stopped"

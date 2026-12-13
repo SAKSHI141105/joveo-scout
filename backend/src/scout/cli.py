@@ -3,6 +3,7 @@
     uv run python -m scout parse "Engineer, Texas"
     uv run python -m scout run "Data Analyst, Bangalore"
     uv run python -m scout run "Engineer, Texas" --until clarity_check
+    uv run python -m scout run "Nurse, Leeds" --approve-plan
     uv run python -m scout resume <thread_id>
 
 `run` and `resume` use the SQLite checkpointer by default, so you can stop the process at a
@@ -47,6 +48,40 @@ def ask_questions(payload: dict[str, Any], ask: Ask = input) -> dict[str, str]:
     return answers
 
 
+def ask_plan(payload: dict[str, Any], ask: Ask = input) -> dict[str, Any]:
+    """Show the search plan; Enter approves, "e" edits titles, place and dates, "c" cancels."""
+    plan = payload.get("plan") or {}
+    if payload.get("problem"):
+        print(f"\n{payload['problem']}")
+    print("\nSearch plan:")
+    print(f"  titles:   {', '.join(plan.get('title_variants', []))}")
+    print(f"  location: {plan.get('location') or 'whole country'} ({plan.get('country_code')})")
+    print(f"  posted:   last {plan.get('max_days_old')} days")
+    print(f"  target:   {plan.get('target_postings')} postings")
+    reply = ask("Approve? [Enter = yes, e = edit, c = cancel] > ").strip().lower()
+    if reply in {"c", "cancel", "n", "no"}:
+        return {"decision": "cancel"}
+    if reply not in {"e", "edit"}:
+        return {"decision": "approve"}
+    edit: dict[str, Any] = {}
+    titles = ask("Titles, comma separated (Enter keeps them) > ").strip()
+    if titles:
+        edit["title_variants"] = [t.strip() for t in titles.split(",")]
+    location = ask("Location (Enter keeps it) > ").strip()
+    if location:
+        edit["location"] = location
+    days = ask("Days back, 1 to 120 (Enter keeps it) > ").strip()
+    if days:
+        edit["max_days_old"] = int(days) if days.isdigit() else days
+    return {"decision": "edit", "plan": edit}
+
+
+def answer_interrupt(payload: dict[str, Any], ask: Ask = input) -> Any:
+    if payload.get("type") == "plan":
+        return ask_plan(payload, ask)
+    return {"answers": ask_questions(payload, ask)}
+
+
 async def drive(
     graph: ScoutGraph,
     first_input: Any,
@@ -64,8 +99,7 @@ async def drive(
                     show(f"  done: {node}")
         snapshot = await graph.aget_state(config)
         if snapshot.interrupts:
-            answers = ask_questions(snapshot.interrupts[0].value, ask)
-            payload = Command(resume={"answers": answers})
+            payload = Command(resume=answer_interrupt(snapshot.interrupts[0].value, ask))
             continue
         return dict(snapshot.values) | {"__next__": list(snapshot.next)}
 
@@ -121,7 +155,11 @@ def summarise(values: dict[str, Any]) -> str:
 
 
 async def _run(
-    settings: Settings, request: str | None, thread_id: str, until: str | None
+    settings: Settings,
+    request: str | None,
+    thread_id: str,
+    until: str | None,
+    approve_plan: bool = False,
 ) -> dict[str, Any]:
     ctx = build_context(settings)
     config: RunnableConfig = {
@@ -136,10 +174,11 @@ async def _run(
                 raise SystemExit(f"Nothing to resume for thread {thread_id}.")
             first: Any = None
             if snapshot.interrupts:
-                answers = ask_questions(snapshot.interrupts[0].value)
-                first = Command(resume={"answers": answers})
+                first = Command(resume=answer_interrupt(snapshot.interrupts[0].value))
         else:
             first = {"raw_request": request}
+            if approve_plan:
+                first["require_plan_approval"] = True
         with bind_run(uuid.uuid4().hex[:8], thread_id):
             return await drive(graph, first, config, ctx)
 
@@ -179,6 +218,9 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--thread", default=None, help="thread id (default: random)")
     p_run.add_argument("--until", default=None, help="stop after this node")
     p_run.add_argument("--out", default=None, help="folder for the outputs (default: out/<thread>)")
+    p_run.add_argument(
+        "--approve-plan", action="store_true", help="show the search plan and wait for a yes"
+    )
     p_resume = sub.add_parser("resume", help="resume a paused run")
     p_resume.add_argument("thread")
     p_resume.add_argument("--out", default=None, help="folder for the outputs")
@@ -215,7 +257,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "run":
             print(f"thread: {thread_id}")
         request = args.request if args.command == "run" else None
-        values = asyncio.run(_run(settings, request, thread_id, getattr(args, "until", None)))
+        values = asyncio.run(
+            _run(
+                settings,
+                request,
+                thread_id,
+                getattr(args, "until", None),
+                getattr(args, "approve_plan", False),
+            )
+        )
         print(summarise(values))
         folder = Path(args.out) if args.out else settings.output_dir / thread_id
         written = write_outputs(values, folder)
