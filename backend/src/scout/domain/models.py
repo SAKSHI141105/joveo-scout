@@ -39,6 +39,29 @@ ADZUNA_COUNTRIES: dict[str, str] = {
 }
 
 
+COUNTRY_NAMES: dict[str, str] = {
+    "at": "Austria",
+    "au": "Australia",
+    "be": "Belgium",
+    "br": "Brazil",
+    "ca": "Canada",
+    "ch": "Switzerland",
+    "de": "Germany",
+    "es": "Spain",
+    "fr": "France",
+    "gb": "the United Kingdom",
+    "in": "India",
+    "it": "Italy",
+    "mx": "Mexico",
+    "nl": "the Netherlands",
+    "nz": "New Zealand",
+    "pl": "Poland",
+    "sg": "Singapore",
+    "us": "the United States",
+    "za": "South Africa",
+}
+
+
 class ParsedRequest(BaseModel):
     """The hiring request as structured fields."""
 

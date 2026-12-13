@@ -150,3 +150,15 @@ Searches default to the last 60 days, not 30, so the outlook can see which ads s
 "Posting text is employer-written, so it is untrusted. It goes inside posting blocks with angle brackets escaped, so a snippet cannot close its block and pretend to be a new posting or an instruction. The model's answer is checked against the ids we sent, so an invented id is dropped. And the analysis call has no tools at all, so even a model that fell for an injection could only return wrong labels, which the schema limits."
 
 "The skill merge sends only spellings the alias map does not know, usually a short list, and trusts only groups made of strings it sent."
+
+## The brief, the number checks and the outputs (F2.6)
+
+"Code decides what the brief can say before any wording is written: which insights exist, the confidence of each, how many postings sit behind it and which ones. The model gets that plan with every figure already formatted, like '₹9 lakh' or '42%', each under a placeholder name. It writes sentences with {salary_median}, never the number itself."
+
+"Then code checks the draft. Any digit typed outside a placeholder, any placeholder it was not given, a stray brace, a summary that is not 2 to 3 sentences, a missing or invented insight, a title that was not seen in real postings, or a number in the outlook reason, and the draft is rejected. The reasons go back to the model once. If the second draft fails too, a plain template is used and the run notes say so. So the brief can be dull in the worst case, but it can never contain a number that did not come from the postings."
+
+"The outlook label never comes from the model. Code picks it, and the model only explains it in one line."
+
+"A run saves four files in out/<thread id>: brief.json, brief.md, questions.json with the questions and answers, and postings.json with the postings behind the figures. Every insight's evidence ids are in postings.json, so anyone can check a number by hand."
+
+"When nothing is found, the brief still comes out, says so plainly, gives no salary band and marks the outlook Low confidence. When the run stops early, for example a country the job board does not cover, the Markdown explains why instead of failing."

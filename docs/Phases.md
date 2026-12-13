@@ -126,7 +126,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Edge cases:** batch too large for the model (split once), prompt injection text inside a posting.
 - **Commit:** `feat(graph): add batched analysis with send`
 
-### F2.6 Structured brief, validation and Markdown `[ ]`
+### F2.6 Structured brief, validation and Markdown `[x]`
 - **Files:** `domain/brief.py`, `graph/nodes/brief.py`, `graph/nodes/finalize.py`, `render/markdown.py`, `graph/prompts/brief.md`, tests.
 - **Acceptance:** brief validates; summary is 2 to 3 sentences; digits outside placeholders are rejected and regenerated once, then the safe template is used; Markdown has all five sections.
 - **Verify:** `uv run python -m scout run "Data Analyst, Bangalore"` writes `out/<thread_id>/brief.json` and `brief.md`; check each number against `out/<thread_id>/postings.json`.

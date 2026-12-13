@@ -15,7 +15,7 @@ from langchain_core.messages import AnyMessage
 from langgraph.graph.message import add_messages
 
 from scout.domain.analysis import BatchResult, MarketStats, MergedAnalysis
-from scout.domain.brief import MarketBrief
+from scout.domain.brief import BriefNarrative, MarketBrief
 from scout.domain.models import ClarifyingQuestion, ParsedRequest, Posting, QAPair, SearchPlan
 
 
@@ -66,6 +66,7 @@ class ScoutState(TypedDict, total=False):
     stats: MarketStats
 
     # Brief
+    brief_draft: BriefNarrative | None
     brief_attempts: int
     brief_feedback: str | None
     brief_valid: bool

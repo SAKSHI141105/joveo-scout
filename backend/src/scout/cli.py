@@ -17,6 +17,7 @@ import json
 import sys
 import uuid
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from langchain_core.runnables import RunnableConfig
@@ -67,6 +68,35 @@ async def drive(
             payload = Command(resume={"answers": answers})
             continue
         return dict(snapshot.values) | {"__next__": list(snapshot.next)}
+
+
+def write_outputs(values: dict[str, Any], folder: Path) -> list[Path]:
+    """Save a finished run: brief.json, brief.md, questions.json and the evidence postings."""
+    if values.get("__next__") or not values.get("brief_markdown"):
+        return []
+    folder.mkdir(parents=True, exist_ok=True)
+    written = []
+
+    def save(name: str, text: str) -> None:
+        path = folder / name
+        path.write_text(text, encoding="utf-8")
+        written.append(path)
+
+    save("brief.md", str(values["brief_markdown"]))
+    if brief := values.get("brief"):
+        save("brief.json", brief.model_dump_json(indent=2))
+    qa = [pair.model_dump() for pair in values.get("clarification_answers") or []]
+    save(
+        "questions.json",
+        json.dumps({"request": values.get("raw_request"), "questions_and_answers": qa}, indent=2),
+    )
+    stats = values.get("stats")
+    relevant = set(stats.relevant_ids) if stats else set()
+    evidence = [
+        p.model_dump(mode="json") for p in values.get("deduped_postings") or [] if p.id in relevant
+    ]
+    save("postings.json", json.dumps(evidence, indent=2, ensure_ascii=False))
+    return written
 
 
 def summarise(values: dict[str, Any]) -> str:
@@ -185,6 +215,9 @@ def main(argv: list[str] | None = None) -> int:
         request = args.request if args.command == "run" else None
         values = asyncio.run(_run(settings, request, thread_id, getattr(args, "until", None)))
         print(summarise(values))
+        written = write_outputs(values, settings.output_dir / thread_id)
+        if written:
+            print(f"Saved to {written[0].parent}: {', '.join(p.name for p in written)}")
         return 0
     except ConfigError as exc:
         print(f"Setup problem: {exc}", file=sys.stderr)
