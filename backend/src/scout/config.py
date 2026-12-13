@@ -70,6 +70,18 @@ class Settings(BaseSettings):
     # Analysis thresholds (tune after looking at real runs)
     min_disclosed_salaries: int = 5
     salary_outlier_factor: float = 5.0
+    confidence_high_n: int = 30
+    confidence_medium_n: int = 10
+    salary_dispersion_max: float = 0.6
+    skill_share_min: float = 0.25
+    demand_min_employers: int = 5
+    fresh_days: int = 30
+    outlook_hard_fresh_min: int = 20
+    outlook_hard_stale_min: float = 0.4
+    outlook_hard_dispersion_min: float = 0.6
+    outlook_competitive_breadth_min: int = 15
+    outlook_competitive_top3_max: float = 0.5
+    outlook_competitive_fresh_min: int = 50
 
     # Persistence
     checkpointer: Literal["memory", "sqlite"] = "sqlite"

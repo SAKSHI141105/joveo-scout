@@ -128,3 +128,13 @@ Searches default to the last 60 days, not 30, so the outlook can see which ads s
 "The model copies skills as the posting writes them, so one market can list 'Postgres', 'PostgreSQL' and 'psql'. Code fixes that in three steps. First a plain cleanup: lowercase, single spaces, wrapping punctuation removed, while names like C++, C# and .NET keep their symbols. Then a fixed alias map for the common cases. Whatever is still unknown goes to the model once, as a list, and it may only group strings from that list. If it invents a name or picks a label that is not one of its own variants, that group is ignored."
 
 "Counting is per posting, not per mention. A posting that says SQL three times counts once, so a share reads as 'asked for in 75% of postings'. The list is sorted by count, then name, so the same postings always give the same order. Each skill keeps the ids of the postings that asked for it, which is how anyone can check a number against the source."
+
+## Stats, confidence and outlook (F2.4)
+
+"Every threshold lives in settings, so after real runs I can tune them without touching code. Each one has a unit test right on its edge: 9 postings is Low, 10 is Medium, 30 is High only if the signal is consistent."
+
+"Consistency means different things per insight. A salary band is consistent when the middle 50% is not wider than 60% of the median. A skill is consistent when at least a quarter of postings ask for it. Demand is consistent with at least 5 employers, because one company posting 40 ads is a single hiring drive, not a market."
+
+"The outlook is one label from three rules checked in order, so it can never return two. I made one change to my own rule while testing: a high volume of fresh ads only counts as Competitive if it comes from at least 5 employers. Otherwise one company flooding the board would look like a hot market."
+
+"Recency shares are over postings that carry a date. An undated ad is left out rather than guessed. Every figure keeps its posting ids, so the UI can show which ads a number came from."
