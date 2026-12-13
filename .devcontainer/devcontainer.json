@@ -1,0 +1,39 @@
+{
+  "name": "Joveo Talent Market Scout",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "forwardPorts": [8000, 3000],
+  "portsAttributes": {
+    "8000": { "label": "Scout API" },
+    "3000": { "label": "Scout web app", "onAutoForward": "openBrowser" }
+  },
+  "secrets": {
+    "ADZUNA_APP_ID": {
+      "description": "Adzuna app id, from your free Adzuna developer account.",
+      "documentationUrl": "https://developer.adzuna.com/signup"
+    },
+    "ADZUNA_APP_KEY": {
+      "description": "Adzuna app key, shown next to the app id.",
+      "documentationUrl": "https://developer.adzuna.com/signup"
+    },
+    "GOOGLE_API_KEY": {
+      "description": "Gemini API key from Google AI Studio (free, no card).",
+      "documentationUrl": "https://aistudio.google.com/app/apikey"
+    },
+    "GROQ_API_KEY": {
+      "description": "Optional. Groq key for the backup model.",
+      "documentationUrl": "https://console.groq.com/keys"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff"],
+      "settings": {
+        "python.defaultInterpreterPath": "/workspaces/joveo-scout/backend/.venv/bin/python"
+      }
+    }
+  }
+}
