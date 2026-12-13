@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 from langgraph.runtime import Runtime
 
-from scout.analysis.salary import salary_stats
+from scout.analysis.salary import convert_salary, salary_stats
 from scout.analysis.skills import count_skills
 from scout.analysis.stats import count_values, demand_stats, recency_stats
 from scout.domain.analysis import MarketStats, MergedAnalysis
@@ -14,6 +14,10 @@ from scout.domain.models import ADZUNA_COUNTRIES, Posting
 from scout.graph.deps import ScoutContext
 from scout.graph.nodes import Update
 from scout.graph.state import ScoutState
+from scout.logging import get_logger
+from scout.ports.fx import FxError
+
+log = get_logger(__name__)
 
 TOP_SKILLS = 15
 TOP_TITLES = 10
@@ -78,4 +82,37 @@ async def compute_stats(state: ScoutState, *, runtime: Runtime[ScoutContext]) ->
         outlier_factor=settings.salary_outlier_factor,
         fresh_days=settings.fresh_days,
     )
-    return {"stats": stats}
+    update: Update = {}
+    target = state.get("display_currency")
+    if target and currency and target != currency:
+        stats, notes = await convert(stats, target, runtime)
+        update.update(notes)
+    update["stats"] = stats
+    return update
+
+
+def rate_text(rate: float) -> str:
+    """Four significant figures, enough to check by hand: 0.01185, 83.42, 1.082."""
+    return f"{rate:.4g}"
+
+
+async def convert(
+    stats: MarketStats, target: str, runtime: Runtime[ScoutContext]
+) -> tuple[MarketStats, Update]:
+    native = stats.salary.currency
+    fx = runtime.context.fx
+    keep = f"Salaries stay in {native}, the currency the postings use"
+    if fx is None:
+        return stats, {"run_notes": [f"{keep}, because currency conversion is turned off."]}
+    try:
+        quote = await fx.rate(native, target)
+    except FxError as exc:
+        log.warning("fx failed: %s", exc)
+        return stats, {"run_notes": [f"{keep}, because no exchange rate was available: {exc}"]}
+    salary = convert_salary(stats.salary, quote.rate, target, quote.date, quote.source)
+    note = (
+        f"Salaries were converted from {native} to {target} at 1 {native} = "
+        f"{rate_text(quote.rate)} {target}, the rate published on {quote.date} by {quote.source}. "
+        f"Salaries in postings.json stay in {native}."
+    )
+    return stats.model_copy(update={"salary": salary}), {"assumptions": [note]}

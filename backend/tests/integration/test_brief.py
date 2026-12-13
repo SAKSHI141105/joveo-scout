@@ -116,3 +116,55 @@ async def test_outputs_written(tmp_path: Path) -> None:
     for insight in brief.insights:
         assert set(insight.evidence_ids) <= ids
     assert write_outputs({"__next__": ["ask_user"]}, tmp_path / "t2") == []
+
+
+class FixedFx:
+    def __init__(self, rate: float | None) -> None:
+        self.calls: list[tuple[str, str]] = []
+        self._rate = rate
+
+    async def rate(self, base: str, quote: str) -> Any:
+        from scout.ports.fx import FxError, FxQuote
+
+        self.calls.append((base, quote))
+        if self._rate is None:
+            raise FxError("The exchange rate service could not be reached.")
+        return FxQuote(base, quote, self._rate, "2026-12-11", "Frankfurter (test)")
+
+
+async def test_salaries_are_converted_to_the_chosen_currency() -> None:
+    postings = make_postings(60)
+    fx = FixedFx(0.012)
+    out = await run_from_dedupe(
+        AnalystModels(postings, briefs=[draft()]), postings, fx=fx, display_currency="USD"
+    )
+    assert fx.calls == [("INR", "USD")]
+    salary = out["stats"].salary
+    assert salary.currency == "USD"
+    assert salary.converted_from == "INR"
+    band = out["brief"].recommendations.salary_band
+    assert band.currency == "USD"
+    assert "$" in out["brief"].summary
+    assert "₹" not in out["brief"].summary
+    assert any("1 INR = 0.012 USD" in a for a in out["brief"].run_notes.assumptions)
+
+
+async def test_rate_failure_keeps_the_local_currency() -> None:
+    postings = make_postings(60)
+    out = await run_from_dedupe(
+        AnalystModels(postings, briefs=[draft()]),
+        postings,
+        fx=FixedFx(None),
+        display_currency="USD",
+    )
+    assert out["stats"].salary.currency == "INR"
+    assert "₹" in out["brief"].summary
+    assert any("stay in INR" in n for n in out["brief"].run_notes.issues)
+
+
+async def test_no_conversion_without_a_chosen_currency() -> None:
+    postings = make_postings(60)
+    fx = FixedFx(0.012)
+    out = await run_from_dedupe(AnalystModels(postings, briefs=[draft()]), postings, fx=fx)
+    assert fx.calls == []
+    assert out["stats"].salary.currency == "INR"

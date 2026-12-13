@@ -189,8 +189,9 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Built:** `graph/memory.py`, a SQLite store in its own file (`STORE_PATH`), CLI `--user`, `GET` and `PUT /api/users/{user_id}/preferences`. Anonymous runs never read or write memory.
 - **Commit:** `feat(memory): remember currency preference`
 
-### E6 Currency conversion `[ ]`
+### E6 Currency conversion `[x]`
 - **Acceptance:** preferred currency differs from postings currency, converted with a dated ECB rate, stated in assumptions; failure keeps native currency with a note.
+- **Built:** `ports/fx.py`, `adapters/fx_frankfurter.py` (one call per run at most, cached, one retry), conversion in `compute_stats`. `FX_ENABLED=false` turns it off. The live call is checked on the first real run, since this build machine cannot reach Frankfurter.
 - **Commit:** `feat(salary): add currency conversion`
 
 - **Phase end:** tag `v1.0.0`.

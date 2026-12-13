@@ -132,6 +132,10 @@ All settings are in [.env.example](.env.example) with their defaults. The ones y
 | `LLM_MAX_CONCURRENCY` | 2 | Parallel batch calls, kept low for free-tier rate limits |
 | `CONFIDENCE_HIGH_N`, `CONFIDENCE_MEDIUM_N` | 30, 10 | Confidence thresholds |
 
+## Currency
+
+Salaries come in the country's own currency. Name another one in the request ("Data Analyst, Bangalore, salaries in USD") and the figures are converted with that day's European Central Bank rate from [Frankfurter](https://frankfurter.dev), free and keyless. The brief states the rate and its date. If the rate cannot be fetched, the brief stays in the local currency and says so. With `--user` (or `user_id` in the API) the choice is remembered for the next run.
+
 ## Known limitations
 
 - Adzuna returns a short snippet of each posting, not the full text, so less common skills are undercounted. The brief says so.
