@@ -25,7 +25,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.types import Command
 
 from scout.config import ConfigError, Settings, get_settings
-from scout.graph.builder import ScoutGraph, build_graph, open_checkpointer
+from scout.graph.builder import ScoutGraph, build_graph, open_checkpointer, open_store
 from scout.graph.deps import ScoutContext, build_context
 from scout.logging import bind_run, configure_logging
 
@@ -160,14 +160,17 @@ async def _run(
     thread_id: str,
     until: str | None,
     approve_plan: bool = False,
+    user_id: str | None = None,
 ) -> dict[str, Any]:
     ctx = build_context(settings)
     config: RunnableConfig = {
         "configurable": {"thread_id": thread_id},
         "max_concurrency": settings.llm_max_concurrency,
     }
-    async with open_checkpointer(settings) as saver:
-        graph = build_graph(checkpointer=saver, interrupt_after=[until] if until else None)
+    async with open_checkpointer(settings) as saver, open_store(settings) as store:
+        graph = build_graph(
+            checkpointer=saver, store=store, interrupt_after=[until] if until else None
+        )
         if request is None:
             snapshot = await graph.aget_state(config)
             if not snapshot.next:
@@ -179,6 +182,8 @@ async def _run(
             first = {"raw_request": request}
             if approve_plan:
                 first["require_plan_approval"] = True
+            if user_id:
+                first["user_id"] = user_id
         with bind_run(uuid.uuid4().hex[:8], thread_id):
             return await drive(graph, first, config, ctx)
 
@@ -218,6 +223,9 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--thread", default=None, help="thread id (default: random)")
     p_run.add_argument("--until", default=None, help="stop after this node")
     p_run.add_argument("--out", default=None, help="folder for the outputs (default: out/<thread>)")
+    p_run.add_argument(
+        "--user", default=None, help="your user id, so a currency you name is remembered"
+    )
     p_run.add_argument(
         "--approve-plan", action="store_true", help="show the search plan and wait for a yes"
     )
@@ -264,6 +272,7 @@ def main(argv: list[str] | None = None) -> int:
                 thread_id,
                 getattr(args, "until", None),
                 getattr(args, "approve_plan", False),
+                getattr(args, "user", None),
             )
         )
         print(summarise(values))

@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from scout.domain.models import ADZUNA_COUNTRIES, ClarifyingQuestion, ParsedRequest
 from scout.graph.deps import ScoutContext
+from scout.graph.memory import clean_currency, load_prefs
 from scout.graph.nodes import Update
 from scout.graph.prompts import load
 from scout.graph.state import ScoutState
@@ -54,6 +55,28 @@ def split_fallback(raw: str) -> ParsedRequest:
     return ParsedRequest(role=role.strip(), location=location.strip())
 
 
+async def currency_choice(
+    named: str | None, state: ScoutState, runtime: Runtime[ScoutContext]
+) -> Update:
+    """A currency named in the request wins; otherwise one remembered for this user."""
+    if code := clean_currency(named):
+        return {"display_currency": code, "currency_source": "request"}
+    if named:
+        return {
+            "assumptions": [
+                f"Salaries cannot be shown in {named.upper()}, so they stay in the local currency."
+            ]
+        }
+    prefs = await load_prefs(runtime.store, state.get("user_id"))
+    if code := clean_currency(prefs.get("currency")):
+        return {
+            "display_currency": code,
+            "currency_source": "memory",
+            "assumptions": [f"Salaries are shown in {code}, the currency you chose before."],
+        }
+    return {}
+
+
 async def intake_parse(state: ScoutState, *, runtime: Runtime[ScoutContext]) -> Update:
     raw = (state.get("raw_request") or "").strip()
     if not raw:
@@ -66,14 +89,20 @@ async def intake_parse(state: ScoutState, *, runtime: Runtime[ScoutContext]) -> 
         result = await runtime.context.models.structured(ParsedRequest, messages, task="intake")
     except StructuredOutputError as exc:
         log.warning("intake fell back to a comma split: %s", exc)
-        return {
+        update: Update = {
             "parsed_request": normalise(split_fallback(raw)),
             "assumptions": [
                 "The language model was unavailable, so the request was split on its first "
                 "comma into role and location."
             ],
         }
-    return {"parsed_request": normalise(result.value), "run_notes": result.notes}
+        named = None
+    else:
+        update = {"parsed_request": normalise(result.value), "run_notes": result.notes}
+        named = result.value.currency
+    choice = await currency_choice(named, state, runtime)
+    update["assumptions"] = [*update.get("assumptions", []), *choice.pop("assumptions", [])]
+    return update | choice
 
 
 def _clarity_messages(state: ScoutState, parsed: ParsedRequest) -> list[BaseMessage]:

@@ -32,6 +32,9 @@ class ScoutState(TypedDict, total=False):
 
     # Understanding the request
     parsed_request: ParsedRequest
+    # The currency salaries are shown in when the user chose one, and where that came from.
+    display_currency: str | None
+    currency_source: Literal["request", "memory"] | None
     request_clear: bool
     ambiguities: list[str]
     clarification_questions: list[ClarifyingQuestion]

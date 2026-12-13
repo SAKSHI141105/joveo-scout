@@ -79,6 +79,7 @@ uv run python -m scout parse "Engineer, Texas"        # only parse and judge the
 uv run python -m scout resume <thread_id>             # pick up a paused run
 uv run python -m scout run "Nurse, Leeds" --out ../my-brief   # choose the output folder
 uv run python -m scout run "Nurse, Leeds" --approve-plan      # check the search plan first
+uv run python -m scout run "Data Analyst, Bangalore, salaries in USD" --user sakshi   # remembered next time
 ```
 
 Answer a question with an option number or your own words. Press Ctrl+C at a question to stop, then `resume` later: the run is saved in `data/scout.sqlite`.
@@ -97,7 +98,7 @@ curl -N -X POST localhost:8000/api/runs -H 'content-type: application/json' \
   -d '{"request":"Engineer, Texas"}'
 ```
 
-The run streams server-sent events: `run_started`, `node_finished`, `tool_call`, then `interrupt` (questions to answer) or `done` (the brief). Answer with `POST /api/runs/<thread_id>/resume` and a body like `{"resume": {"r1q1": "Software"}}`. Send `"require_plan_approval": true` to pause at the search plan too, then resume with `{"resume": {"decision": "approve"}}`, `{"decision": "cancel"}` or `{"decision": "edit", "plan": {"title_variants": ["BI Analyst"], "max_days_old": 30}}`. `GET /api/runs/<thread_id>` gives the status, `GET /api/runs/<thread_id>/brief?format=md` the brief, and `GET /api/runs/<thread_id>/postings?ids=a,b` the postings behind a figure.
+The run streams server-sent events: `run_started`, `node_finished`, `tool_call`, then `interrupt` (questions to answer) or `done` (the brief). Answer with `POST /api/runs/<thread_id>/resume` and a body like `{"resume": {"r1q1": "Software"}}`. Send `"require_plan_approval": true` to pause at the search plan too, then resume with `{"resume": {"decision": "approve"}}`, `{"decision": "cancel"}` or `{"decision": "edit", "plan": {"title_variants": ["BI Analyst"], "max_days_old": 30}}`. Add `"user_id"` to a run and a currency it names is remembered; `GET` or `PUT /api/users/<user_id>/preferences` with `{"currency": "USD"}` reads or sets it. `GET /api/runs/<thread_id>` gives the status, `GET /api/runs/<thread_id>/brief?format=md` the brief, and `GET /api/runs/<thread_id>/postings?ids=a,b` the postings behind a figure.
 
 ## Samples
 

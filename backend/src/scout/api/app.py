@@ -17,13 +17,16 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse, StreamingResponse
 from langchain_core.runnables import RunnableConfig
+from langgraph.store.base import BaseStore
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
 from scout.api.sse import encode, run_events, with_heartbeat
 from scout.config import ConfigError, Settings, get_settings
-from scout.graph.builder import ScoutGraph, build_graph, open_checkpointer
+from scout.domain.models import SUPPORTED_CURRENCIES
+from scout.graph.builder import ScoutGraph, build_graph, open_checkpointer, open_store
 from scout.graph.deps import ScoutContext, build_context
+from scout.graph.memory import USER_ID, load_prefs, remembers, save_prefs
 
 ContextFactory = Callable[[Settings], ScoutContext]
 MAX_EVIDENCE = 200
@@ -35,6 +38,10 @@ class StartRun(BaseModel):
     require_plan_approval: bool | None = None
 
 
+class Preferences(BaseModel):
+    currency: str | None = Field(default=None, max_length=3)
+
+
 class ResumeRun(BaseModel):
     resume: dict[str, Any]
     interrupt_id: str | None = None
@@ -43,8 +50,15 @@ class ResumeRun(BaseModel):
 class Runs:
     """Shared app state: the compiled graph and which threads are streaming right now."""
 
-    def __init__(self, graph: ScoutGraph, settings: Settings, factory: ContextFactory) -> None:
+    def __init__(
+        self,
+        graph: ScoutGraph,
+        settings: Settings,
+        factory: ContextFactory,
+        store: BaseStore | None = None,
+    ) -> None:
         self.graph = graph
+        self.store = store
         self.settings = settings
         self.factory = factory
         self.active: set[str] = set()
@@ -60,17 +74,21 @@ def create_app(
     settings: Settings | None = None,
     context_factory: ContextFactory = build_context,
     graph: ScoutGraph | None = None,
+    store: BaseStore | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         async with AsyncExitStack() as stack:
+            memory = store
             compiled = graph
             if compiled is None:
                 saver = await stack.enter_async_context(open_checkpointer(settings))
-                compiled = build_graph(checkpointer=saver)
-            app.state.runs = Runs(compiled, settings, context_factory)
+                if memory is None:
+                    memory = await stack.enter_async_context(open_store(settings))
+                compiled = build_graph(checkpointer=saver, store=memory)
+            app.state.runs = Runs(compiled, settings, context_factory, memory)
             yield
 
     app = FastAPI(title="Talent Market Scout", lifespan=lifespan)
@@ -126,6 +144,8 @@ def create_app(
         thread_id = uuid.uuid4().hex[:12]
         payload: dict[str, Any] = {"raw_request": body.request.strip()}
         if body.user_id:
+            if not USER_ID.match(body.user_id):
+                raise HTTPException(status_code=422, detail="Use letters, digits, dot, dash or _.")
             payload["user_id"] = body.user_id
         if body.require_plan_approval is not None:
             payload["require_plan_approval"] = body.require_plan_approval
@@ -192,6 +212,31 @@ def create_app(
         wanted = [i for i in ids.split(",") if i][:MAX_EVIDENCE]
         by_id = {p.id: p for p in snapshot.values.get("deduped_postings") or []}
         return [by_id[i].model_dump(mode="json") for i in wanted if i in by_id]
+
+    def user_or_400(user_id: str) -> str:
+        if not remembers(user_id):
+            raise HTTPException(
+                status_code=400,
+                detail="Use a user id of letters, digits, dot, dash or _ (not anonymous).",
+            )
+        return user_id
+
+    @app.get("/api/users/{user_id}/preferences")
+    async def get_preferences(user_id: str, request: Request) -> dict[str, Any]:
+        prefs = await load_prefs(runs(request).store, user_or_400(user_id))
+        return {"currency": prefs.get("currency")}
+
+    @app.put("/api/users/{user_id}/preferences")
+    async def put_preferences(user_id: str, body: Preferences, request: Request) -> dict[str, Any]:
+        code = (body.currency or "").strip().upper() or None
+        if code is not None and code not in SUPPORTED_CURRENCIES:
+            supported = ", ".join(sorted(SUPPORTED_CURRENCIES))
+            raise HTTPException(status_code=422, detail=f"Choose one of: {supported}.")
+        r = runs(request)
+        if r.store is None:
+            raise HTTPException(status_code=503, detail="Preferences are not available here.")
+        await save_prefs(r.store, user_or_400(user_id), {"currency": code})
+        return {"currency": code}
 
     return app
 

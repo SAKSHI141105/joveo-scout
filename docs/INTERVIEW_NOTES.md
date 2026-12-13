@@ -182,3 +182,11 @@ Searches default to the last 60 days, not 30, so the outlook can see which ads s
 "The retry is a second interrupt() inside the same node. On resume LangGraph replays the earlier answers in order, so the node has no side effects before its interrupts. After three bad edits it keeps the last good plan and says so in the run notes, so a run can never get stuck at this step."
 
 "It is off by default, because the brief wants a clear request to go straight through. The web page turns it on."
+
+## Long-term memory with a Store (E5)
+
+"The checkpointer remembers one run. The Store remembers a person across runs. When someone with a user id says 'salaries in USD', finalize saves that under their id, and their next run reads it in intake and shows salaries in USD, with a line in the assumptions saying it came from an earlier choice. A currency named in the request always beats the remembered one."
+
+"Runs without a user id never touch memory. Otherwise every anonymous visitor to the deployed site would share one preference."
+
+"The Store sits in its own SQLite file, so a long run holding the checkpointer's connection never blocks a preferences read. Swapping both for Postgres is a change in one builder function."
