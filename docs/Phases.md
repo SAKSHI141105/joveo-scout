@@ -119,7 +119,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Edge cases:** one employer posting everything, n exactly 10 and 30, no dates.
 - **Commit:** `feat(analysis): add stats, confidence and outlook`
 
-### F2.5 Batched analysis with Send and merge `[ ]`
+### F2.5 Batched analysis with Send and merge `[x]`
 - **Files:** `analysis/batching.py`, `graph/nodes/analyse.py`, `graph/nodes/merge.py`, `graph/prompts/analyse.md`, `graph/prompts/merge_skills.md`, tests.
 - **Acceptance:** 250 postings produce at least 2 batches run through Send; merged results equal the single-batch result on the same recorded LLM outputs; a failed batch is noted and skipped.
 - **Verify:** `uv run pytest tests/unit/test_batching.py tests/integration/test_analysis.py`.

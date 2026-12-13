@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     batch_token_budget: int = 12000
     max_tool_calls_per_round: int = 8
     max_postings_to_analyse: int = 600
+    # Parallel batch calls at once; keeps free-tier rate limits happy.
+    llm_max_concurrency: int = 2
     require_plan_approval: bool = False
 
     # Analysis thresholds (tune after looking at real runs)
