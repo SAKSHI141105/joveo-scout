@@ -196,6 +196,26 @@ class DemoModels:
         return RunnableLambda(lambda m: None, afunc=turn)
 
 
+# Demo ad text that exercises the job-seeker checks. Still clearly made up.
+EXPERIENCE_TEXT = [
+    "",
+    " Freshers welcome, 0-1 years.",
+    " Needs 2+ years of experience.",
+    " 5+ years in the field.",
+    "",
+    " 3-4 years.",
+]
+RED_FLAG_TEXT = " Apply on WhatsApp, registration fee applies."
+
+
+def demo_snippet(skills: list[str], i: int) -> str:
+    text = f"Made-up demo posting. Skills: {', '.join(skills[: 2 + i % 3])}."
+    text += EXPERIENCE_TEXT[i % len(EXPERIENCE_TEXT)]
+    if i % 23 == 11:
+        text += RED_FLAG_TEXT
+    return text
+
+
 class DemoJobs:
     """Made-up postings, the same every time for the same search."""
 
@@ -223,7 +243,7 @@ class DemoJobs:
                     company=f"Demo Employer {i % 997}",
                     location=query.where,
                     created_at=now - timedelta(days=i % 40),
-                    snippet=f"Made-up demo posting. Skills: {', '.join(skills[: 2 + i % 3])}.",
+                    snippet=demo_snippet(skills, i),
                     salary_min=round(low, -3) if low else None,
                     salary_max=round(low * 1.3, -3) if low else None,
                     salary_is_predicted=low is not None and i % 7 == 0,

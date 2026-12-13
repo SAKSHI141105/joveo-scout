@@ -199,3 +199,9 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Phase end:** tag `v1.0.0`.
 
 Send fan-out (R4) and retry with fallback model (R5) are built inside Phases 1 and 2, so they are already integrated before extras start.
+
+### E7 Ad quality and job seeker checks `[x]`
+
+- Rule-based seeker stats with posting ids (`analysis/seeker.py`), in the brief JSON, the Markdown and the web app.
+- Skills gap check in the browser, light and dark themes, CSS 3D hero, spotlight cards and count-up numbers, with reduced motion respected.
+- Tests: `tests/unit/test_seeker.py`, `tests/integration/test_demo.py`, `frontend/tests/skills-gap.test.ts`.

@@ -13,7 +13,12 @@ import {
   SearchIcon,
   ShieldIcon,
   SparkIcon,
+  GradCapIcon,
+  TargetIcon,
+  AlertIcon,
+  ClockIcon,
 } from "./Icons";
+import { HeroScene, SpotlightCard } from "./Effects";
 
 export const CURRENCIES = ["", "USD", "EUR", "GBP", "INR", "AUD", "CAD", "SGD"];
 
@@ -44,7 +49,8 @@ export function Hero({ busy, currency, onCurrency, onSubmit }: Props) {
     <>
       <section className="bg-hero relative overflow-hidden px-6 pb-20 pt-14 md:px-12 md:pt-20" aria-labelledby="ask">
         <div className="bg-dots pointer-events-none absolute inset-0 opacity-70" />
-        <div className="relative mx-auto max-w-3xl text-center">
+        <div className="relative mx-auto grid max-w-[1200px] items-center gap-10 lg:grid-cols-[1.35fr_1fr]">
+        <div className="text-center lg:text-left">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white ring-1 ring-white/30 backdrop-blur">
             <SparkIcon size={14} /> An AI agent for Joveo client success teams
           </p>
@@ -53,9 +59,9 @@ export function Hero({ busy, currency, onCurrency, onSubmit }: Props) {
             className="mt-5 font-display text-4xl font-semibold tracking-tight text-white md:text-[56px] md:leading-[64px]"
           >
             Know the hiring market
-            <span className="text-gradient block">before the client asks.</span>
+            <span className="text-shine block">before the client asks.</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-white/90 md:text-lg">
+          <p className="mx-auto mt-4 max-w-2xl text-base text-white/90 md:text-lg lg:mx-0">
             Type a role and a place. The agent asks what is unclear, searches live job postings
             and hands back demand, pay, skills and a hiring outlook, with the postings behind
             every number.
@@ -94,7 +100,7 @@ export function Hero({ busy, currency, onCurrency, onSubmit }: Props) {
               </button>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
               <span className="text-sm text-white/80">Try:</span>
               {EXAMPLES.map((example) => (
                 <button
@@ -111,7 +117,7 @@ export function Hero({ busy, currency, onCurrency, onSubmit }: Props) {
               ))}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-white">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-white lg:justify-start">
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
@@ -138,6 +144,10 @@ export function Hero({ busy, currency, onCurrency, onSubmit }: Props) {
             </div>
           </form>
         </div>
+        <div className="hidden lg:block">
+          <HeroScene />
+        </div>
+        </div>
       </section>
 
       <section className="relative mx-auto -mt-10 max-w-[1200px] px-6 md:px-12" aria-labelledby="how">
@@ -148,9 +158,9 @@ export function Hero({ busy, currency, onCurrency, onSubmit }: Props) {
             { icon: <SearchIcon />, title: "Searches live ads", text: "The agent picks searches itself and widens them if data is thin." },
             { icon: <PenIcon />, title: "Writes the brief", text: "Every number is computed in code and checked in the wording." },
           ].map((step, i) => (
-            <div
+            <SpotlightCard
               key={step.title}
-              className="animate-rise rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-[var(--shadow-card)]"
+              className="animate-rise rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-[var(--shadow-card)] transition-transform duration-150 hover:-translate-y-0.5"
               style={{ animationDelay: `${i * 70}ms` }}
             >
               <div className="flex items-center justify-between">
@@ -163,7 +173,7 @@ export function Hero({ busy, currency, onCurrency, onSubmit }: Props) {
                 {step.title}
               </h2>
               <p className="mt-1 text-sm text-text-muted">{step.text}</p>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
       </section>
@@ -226,6 +236,36 @@ export function Hero({ busy, currency, onCurrency, onSubmit }: Props) {
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1200px] px-6 pb-20 md:px-12" aria-labelledby="seekers">
+        <div className="rounded-[var(--radius-section)] border border-border bg-surface/80 p-6 shadow-[var(--shadow-card)] backdrop-blur md:p-10">
+          <p className="inline-flex items-center gap-2 rounded-full bg-lavender-100 px-3 py-1 text-xs font-medium text-brand-600">
+            <GradCapIcon size={14} /> Also useful for students and freshers
+          </p>
+          <h2 id="seekers" className="mt-4 font-display text-3xl font-semibold tracking-tight text-ink-navy">
+            The checks job seekers wish every ad came with
+          </h2>
+          <p className="mt-2 max-w-3xl text-text-muted">
+            Surveys of job seekers keep naming the same problems. Each brief now runs these checks
+            on the postings it found, and every count opens the ads behind it.
+          </p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: <GradCapIcon />, title: "Entry level, years asked", text: "Flags junior and graduate ads that still ask for two or more years." },
+              { icon: <ClockIcon />, title: "Old ads", text: "Counts ads older than 30 days, which may already be filled." },
+              { icon: <EyeIcon />, title: "Hidden pay", text: "Shows how many ads state a salary, and how many only carry an estimate." },
+              { icon: <AlertIcon />, title: "Scam warning signs", text: "Spots ads asking for a fee or a deposit, or for chats on WhatsApp or Telegram." },
+              { icon: <TargetIcon />, title: "Your skills gap", text: "Paste your skills to see which ones employers ask for and what to learn next." },
+            ].map((item) => (
+              <SpotlightCard key={item.title} className="rounded-2xl border border-border bg-bg p-4 last:sm:col-span-2 last:lg:col-span-4">
+                <span className="grid size-9 place-items-center rounded-xl bg-lavender-100 text-brand-600">{item.icon}</span>
+                <h3 className="mt-3 font-medium">{item.title}</h3>
+                <p className="mt-1 text-sm text-text-muted">{item.text}</p>
+              </SpotlightCard>
+            ))}
           </div>
         </div>
       </section>

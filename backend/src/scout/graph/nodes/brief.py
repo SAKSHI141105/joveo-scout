@@ -25,6 +25,7 @@ from scout.domain.brief import (
     RunNotes,
     SalaryBand,
     SalaryChart,
+    SeekerChart,
 )
 from scout.domain.models import COUNTRY_NAMES
 from scout.graph.deps import ScoutContext
@@ -151,6 +152,15 @@ def charts(stats: MarketStats) -> BriefCharts:
             stale_share=recency.stale_share,
             median_age_days=recency.median_age_days,
         )
+    seeker = None
+    if stats.seeker.n_postings:
+        seeker = SeekerChart(
+            stats=stats.seeker,
+            pay_disclosed_share=salary.disclosure_share,
+            n_pay_disclosed=salary.n_disclosed,
+            n_pay_predicted=salary.n_predicted_excluded,
+            n_pay_missing=salary.n_missing,
+        )
     return BriefCharts(
         skills=stats.skills[:CHART_SKILLS],
         seniority=stats.seniority_mix,
@@ -158,6 +168,7 @@ def charts(stats: MarketStats) -> BriefCharts:
         employers=stats.demand.top_employers[:CHART_EMPLOYERS],
         salary=salary_chart,
         freshness=freshness,
+        seeker=seeker,
     )
 
 

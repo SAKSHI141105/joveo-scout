@@ -72,6 +72,27 @@ export interface FreshnessChart {
   median_age_days: number | null;
 }
 
+export interface SeekerStats {
+  n_postings: number;
+  n_years_stated: number;
+  experience: CountItem[];
+  fresher_ids: string[];
+  fresher_share: number;
+  entry_ids: string[];
+  entry_mismatch_ids: string[];
+  stale_ids: string[];
+  red_flags: CountItem[];
+  red_flag_ids: string[];
+}
+
+export interface SeekerChart {
+  stats: SeekerStats;
+  pay_disclosed_share: number;
+  n_pay_disclosed: number;
+  n_pay_predicted: number;
+  n_pay_missing: number;
+}
+
 export interface BriefCharts {
   skills: CountItem[];
   seniority: CountItem[];
@@ -79,6 +100,7 @@ export interface BriefCharts {
   employers: CountItem[];
   salary: SalaryChart | null;
   freshness: FreshnessChart | null;
+  seeker?: SeekerChart | null;
 }
 
 export interface MarketBrief {

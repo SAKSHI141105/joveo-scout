@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from langgraph.runtime import Runtime
 
 from scout.analysis.salary import convert_salary, salary_stats
+from scout.analysis.seeker import seeker_stats
 from scout.analysis.skills import count_skills
 from scout.analysis.stats import count_values, demand_stats, recency_stats
 from scout.domain.analysis import MarketStats, MergedAnalysis
@@ -37,6 +38,7 @@ def build_stats(
     by_id = {p.id: p for p in postings}
     relevant = [by_id[pid] for pid in merged.relevant_ids if pid in by_id]
     relevant_ids = [p.id for p in relevant]
+    recency = recency_stats(relevant, now, fresh_days)
     return MarketStats(
         relevant_ids=relevant_ids,
         demand=demand_stats(
@@ -53,7 +55,7 @@ def build_stats(
             min_disclosed=min_disclosed,
             outlier_factor=outlier_factor,
         ),
-        recency=recency_stats(relevant, now, fresh_days),
+        recency=recency,
         skills=count_skills(
             {pid: merged.skills_by_posting.get(pid, []) for pid in relevant_ids}, top=TOP_SKILLS
         ),
@@ -64,6 +66,7 @@ def build_stats(
         work_mode_mix=count_values(
             {pid: merged.work_mode_by_posting.get(pid) for pid in relevant_ids}
         ),
+        seeker=seeker_stats(relevant, merged.seniority_by_posting, recency.stale_ids),
     )
 
 

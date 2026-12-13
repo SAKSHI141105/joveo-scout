@@ -2,6 +2,7 @@
 
 // Hand-made SVG and CSS charts. Every value comes from the brief, which code computed.
 
+import { SpotlightCard } from "./Effects";
 import type { EvidenceRequest } from "./EvidenceDrawer";
 import { compactMoney, label, percent } from "@/lib/format";
 import type { CountItem, FreshnessChart, RunNotes, SalaryChart } from "@/lib/types";
@@ -22,7 +23,7 @@ export function ChartCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="animate-rise flex flex-col rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-[var(--shadow-card)]">
+    <SpotlightCard className="animate-rise flex flex-col rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-[var(--shadow-card)]">
       <header className="flex items-start gap-3">
         {icon && (
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-lavender-100 text-brand-600">
@@ -35,7 +36,7 @@ export function ChartCard({
         </div>
       </header>
       <div className="mt-4 flex-1">{children}</div>
-    </section>
+    </SpotlightCard>
   );
 }
 

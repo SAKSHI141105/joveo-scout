@@ -214,3 +214,13 @@ Searches default to the last 60 days, not 30, so the outlook can see which ads s
 "The API ships as one small Docker image: Python 3.12 slim, dependencies installed by uv from the lock file, running as a non-root user. Render builds it from render.yaml, and the keys are entered in Render's dashboard, never in the repo. The web app goes on Vercel with one setting, the API's address."
 
 "The free tiers shape the demo. Render sleeps when idle, so the page tells the user it is waking the server if the first event takes more than a few seconds. Its disk is temporary, so a paused run does not survive a redeploy there. Locally, docker compose keeps both in a volume. The fix for production is Postgres for the checkpointer and the store, which is a change in one builder function."
+
+## Ad quality and job seeker checks (E7)
+
+"Surveys of job seekers keep naming the same problems: ads that look abandoned, entry-level roles asking for years of experience, hidden pay and scam ads that ask for a fee. I added checks for the ones the posting data can actually support. They are plain rules in `analysis/seeker.py`, not the model, so each count is a list of posting ids you can open."
+
+"They serve the CSM too. The Competitive outlook says ad quality matters, and these counts show where the client's ad can stand out: state the pay, be honest about experience, keep it fresh."
+
+"The skills gap runs in the browser. It compares a pasted list with the most-asked skills, using a short alias table, and only reorders counts the brief already has."
+
+"The visual extras, themes, a CSS 3D hero and pointer lights, are my own code. React Bits uses MIT plus Commons Clause and the Spline runtime has no open source licence on npm, so I kept to the free and open source rule and wrote small equivalents instead."

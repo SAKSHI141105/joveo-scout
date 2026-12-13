@@ -44,6 +44,43 @@ def _run_notes(notes: RunNotes) -> list[str]:
     return lines
 
 
+def _ad_checks(brief: MarketBrief) -> list[str]:
+    """Counts from rules over the ad text. Each line names how many ads it rests on."""
+    chart = brief.charts.seeker
+    if chart is None:
+        return []
+    s = chart.stats
+    n = s.n_postings
+    lines = [
+        "## Ad quality checks",
+        "",
+        "_Rule-based counts over the ad text Adzuna returns, which is a short extract, "
+        "so these are a floor. Useful when writing the client's ad, and for job seekers._",
+        "",
+        f"- **Pay shown:** {fmt.percent(chart.pay_disclosed_share)} of {_postings(n)} state a "
+        f"salary. {fmt.count(chart.n_pay_predicted)} more show only an estimate "
+        "from the job board.",
+        f"- **Experience stated:** {fmt.count(s.n_years_stated)} of {_postings(n)} name the years "
+        "of experience they want.",
+    ]
+    for item in s.experience:
+        lines.append(f"  - {item.name}: {_postings(item.count)}")
+    lines += [
+        f"- **Open to freshers:** {_postings(len(s.fresher_ids))} say so in the ad "
+        f"({fmt.percent(s.fresher_share)}).",
+        f"- **Entry-level ads asking for 2 or more years:** {fmt.count(len(s.entry_mismatch_ids))} "
+        f"of {_postings(len(s.entry_ids))} with an entry-level title or seniority.",
+        f"- **Older than 30 days:** {_postings(len(s.stale_ids))}, which may already be filled.",
+    ]
+    if s.red_flags:
+        for item in s.red_flags:
+            flag = item.name[0].lower() + item.name[1:]
+            lines.append(f"- **Scam warning sign, {flag}:** {_postings(item.count)}")
+    else:
+        lines.append("- **Scam warning signs:** none found in the ad text.")
+    return [*lines, ""]
+
+
 def render_brief(brief: MarketBrief) -> str:
     recs = brief.recommendations
     outlook = brief.hiring_outlook
@@ -95,6 +132,7 @@ def render_brief(brief: MarketBrief) -> str:
         "_Based on demand only: job ads show how many employers are hiring, not how many "
         "people are available._",
         "",
+        *_ad_checks(brief),
         *_run_notes(brief.run_notes),
     ]
     return "\n".join(lines).rstrip() + "\n"

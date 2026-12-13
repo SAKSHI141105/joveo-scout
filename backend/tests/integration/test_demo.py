@@ -100,3 +100,12 @@ def test_demo_brief_carries_chart_data(tmp_path: Path, monkeypatch: pytest.Monke
     assert salary["minimum"] <= salary["p25"] <= salary["median"] <= salary["p75"]
     assert salary["p75"] <= salary["maximum"]
     assert charts["freshness"]["n_dated"] > 0
+    seeker = charts["seeker"]["stats"]
+    assert seeker["n_years_stated"] > 0
+    assert seeker["entry_mismatch_ids"], "junior demo ads asking for 2+ years should show"
+    assert seeker["red_flag_ids"]
+    postings = json.loads((tmp_path / "out" / "postings.json").read_text())
+    relevant = {p["id"] for p in postings}
+    assert set(seeker["red_flag_ids"]) <= relevant
+    markdown = (tmp_path / "out" / "brief.md").read_text()
+    assert "## Ad quality checks" in markdown

@@ -12,7 +12,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from scout.domain.analysis import CountItem
+from scout.domain.analysis import CountItem, SeekerStats
 from scout.domain.models import QAPair
 
 Confidence = Literal["High", "Medium", "Low"]
@@ -109,6 +109,16 @@ class FreshnessChart(BaseModel):
     median_age_days: float | None = None
 
 
+class SeekerChart(BaseModel):
+    """Job-seeker checks for students and freshers, plus how open the ads are about pay."""
+
+    stats: SeekerStats
+    pay_disclosed_share: float = 0.0
+    n_pay_disclosed: int = 0
+    n_pay_predicted: int = 0
+    n_pay_missing: int = 0
+
+
 class BriefCharts(BaseModel):
     """Chart data for the web app, straight from the computed stats. No model involved."""
 
@@ -118,6 +128,7 @@ class BriefCharts(BaseModel):
     employers: list[CountItem] = Field(default_factory=list)
     salary: SalaryChart | None = None
     freshness: FreshnessChart | None = None
+    seeker: SeekerChart | None = None
 
 
 class MarketBrief(BaseModel):

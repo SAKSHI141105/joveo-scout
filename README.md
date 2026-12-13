@@ -14,6 +14,7 @@ Every number in the brief is computed in Python from live postings and can be tr
 6. **Lets you check the plan.** Optionally pauses again to show the search plan, which you can approve, edit or cancel.
 7. **Remembers and converts.** A currency you name is remembered for your next run, and salaries are converted with the day's ECB rate.
 8. **Writes a checked brief.** Summary, insights with confidence tags and posting counts, recommendations, hiring outlook and run notes, as JSON and Markdown.
+9. **Checks ad quality.** Rule-based counts, each with its postings: entry-level ads asking for two or more years, ads open to freshers, ads older than 30 days, how many state pay, and scam warning phrases such as a registration fee or WhatsApp-only contact. Useful for writing the client's ad, and for students deciding where to apply.
 
 ## How it works
 
@@ -127,6 +128,8 @@ npm run dev                    # open http://localhost:3000
 
 Type a request, watch each step finish, answer the questions or check the search plan, then read the brief. Every headline number and every "Based on N postings" link opens the postings behind it. Downloads give the same JSON and Markdown as the command line.
 
+The brief also has an ad quality and job seeker panel, and a skills gap check: paste your skills and it shows which of the most-asked skills you have and which to learn next. The comparison runs in the browser. A sun and moon button switches between light and dark themes, and motion effects turn off when the system asks for reduced motion.
+
 ## Samples
 
 Both were produced by real runs against the live APIs:
@@ -192,6 +195,7 @@ What the free plans mean for a demo:
 - The hiring outlook reads demand only (how many employers are hiring, for how long, at what pay spread). There is no candidate supply data.
 - Salary disclosure is low in some markets, India especially, so a band is often not possible. The brief reports the disclosure share instead of guessing.
 - Adzuna covers 19 countries. Other locations get one question to pick a covered one, then a clear stop.
+- The ad quality checks read the same short snippets with plain rules, so they are a floor. A scam phrase match is a reason to check an ad, not proof.
 - `market_volume` is the largest total Adzuna reports for one search. Totals from overlapping searches cannot be added, so it is a floor, not a count.
 
 ## Docs
