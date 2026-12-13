@@ -43,7 +43,8 @@ class Preferences(BaseModel):
 
 
 class ResumeRun(BaseModel):
-    resume: dict[str, Any]
+    # Answers to the pending question. Leave out to retry a run that failed part way.
+    resume: dict[str, Any] | None = None
     interrupt_id: str | None = None
 
 
@@ -158,10 +159,15 @@ def create_app(
             raise HTTPException(status_code=409, detail="This run is already moving.")
         snapshot = await snapshot_or_404(r, thread_id)
         if not snapshot.interrupts:
+            if snapshot.next and body.resume is None:
+                # Failed part way: carry on from the last saved step.
+                return stream(r, thread_id, None, started=False)
             raise HTTPException(status_code=409, detail="This run is not waiting for an answer.")
         pending = snapshot.interrupts[0]
         if body.interrupt_id and body.interrupt_id != pending.id:
             raise HTTPException(status_code=409, detail="That question was already answered.")
+        if body.resume is None:
+            raise HTTPException(status_code=422, detail="Send the answers in resume.")
         return stream(r, thread_id, Command(resume=body.resume), started=False)
 
     @app.get("/api/runs/{thread_id}")
