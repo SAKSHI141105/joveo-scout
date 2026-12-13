@@ -163,10 +163,10 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 
 ## Phase 4. Extras (in value order, each time-boxed)
 
-### E1 FastAPI endpoints with SSE `[ ]`
-- **Files:** `api/app.py`, `api/routes.py`, `api/sse.py`, `tests/integration/test_api.py`.
+### E1 FastAPI endpoints with SSE `[x]`
+- **Files:** `api/app.py` (app and routes in one small file), `api/sse.py`, `tests/integration/test_api.py`.
 - **Acceptance:** start, stream, interrupt event, resume, brief, 409 on double resume, heartbeat.
-- **Verify:** `uv run uvicorn scout.api.app:app` then `curl -N -X POST localhost:8000/api/runs -H 'content-type: application/json' -d '{"request":"Engineer, Texas"}'`.
+- **Verify:** `uv run uvicorn --factory scout.api.app:app_factory` then `curl -N -X POST localhost:8000/api/runs -H 'content-type: application/json' -d '{"request":"Engineer, Texas"}'`.
 - **Commit:** `feat(api): add run endpoints with sse`
 
 ### E2 Next.js UI with pause handling `[ ]`

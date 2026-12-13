@@ -162,3 +162,13 @@ Searches default to the last 60 days, not 30, so the outlook can see which ads s
 "A run saves four files in out/<thread id>: brief.json, brief.md, questions.json with the questions and answers, and postings.json with the postings behind the figures. Every insight's evidence ids are in postings.json, so anyone can check a number by hand."
 
 "When nothing is found, the brief still comes out, says so plainly, gives no salary band and marks the outlook Low confidence. When the run stops early, for example a country the job board does not cover, the Markdown explains why instead of failing."
+
+## The web API and live progress (E1)
+
+"The API is a thin layer over the same graph the command line uses. POST /api/runs starts a run and answers with a stream of server-sent events: run_started with the thread id, then one plain line per finished step, each search the agent makes, and finally either the questions it needs answered or the finished brief. POST /api/runs/{id}/resume sends the answers and streams the rest."
+
+"I stream over POST and read it with fetch, not EventSource, because EventSource can only do GET and the request belongs in a body."
+
+"Two guards keep it honest. A run that is already moving, or one with no question pending, refuses a resume with 409, and a resume can name the question id it answers, so an old browser tab cannot answer a question that was already answered. A failure inside the graph becomes an error event instead of a broken connection, and a heartbeat goes out after 15 quiet seconds so a proxy does not close a slow run."
+
+"Each request builds fresh clients, so the per-run limit on job searches starts at zero every time. Missing keys come back as a 503 that names the key, before any stream starts."

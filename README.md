@@ -88,6 +88,16 @@ A finished run is saved in `out/<thread_id>/`:
 - `questions.json`: the questions asked and the answers given.
 - `postings.json`: the relevant postings, so any figure can be checked by its posting ids.
 
+### As a web API
+
+```bash
+uv run uvicorn --factory scout.api.app:app_factory --port 8000
+curl -N -X POST localhost:8000/api/runs -H 'content-type: application/json' \
+  -d '{"request":"Engineer, Texas"}'
+```
+
+The run streams server-sent events: `run_started`, `node_finished`, `tool_call`, then `interrupt` (questions to answer) or `done` (the brief). Answer with `POST /api/runs/<thread_id>/resume` and a body like `{"resume": {"r1q1": "Software"}}`. `GET /api/runs/<thread_id>` gives the status, `GET /api/runs/<thread_id>/brief?format=md` the brief, and `GET /api/runs/<thread_id>/postings?ids=a,b` the postings behind a figure.
+
 ## Samples
 
 Both were produced by real runs against the live APIs:
