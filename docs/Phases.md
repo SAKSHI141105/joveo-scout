@@ -138,7 +138,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 
 ## Phase 3. Submittable core (Day 3)
 
-### F3.1 Edge-case hardening sweep `[ ]`
+### F3.1 Edge-case hardening sweep `[~]` (script and request set ready; the live run needs API keys)
 - **Goal:** run the 20-request smoke set; fix anything that crashes or reads badly.
 - **Files:** `tests/smoke/requests.txt`, `scripts/smoke.py`, fixes as needed.
 - **Verify:** `uv run python scripts/smoke.py` prints 20 completed runs and 0 errors.
@@ -150,11 +150,11 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Verify:** open both `brief.md` files; `questions.json` exists for both (empty list for the clear one).
 - **Commit:** `docs(samples): add two real sample runs`
 
-### F3.3 README `[ ]`
+### F3.3 README `[x]`
 - **Acceptance:** what it does, diagram, setup, run, env vars, sample commands, known limitations; a fresh clone works by following it.
 - **Commit:** `docs: write readme`
 
-### F3.4 Write-up and demo script `[ ]`
+### F3.4 Write-up and demo script `[x]`
 - **Files:** `docs/WRITEUP.md` (1 page), `docs/DEMO_SCRIPT.md` (2 to 3 minutes).
 - **Commit:** `docs: add write-up and demo script`
 - **Phase end:** tag `v0.3.0`. This version is submittable on its own.

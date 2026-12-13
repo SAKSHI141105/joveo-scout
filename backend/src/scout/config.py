@@ -126,7 +126,8 @@ class Settings(BaseSettings):
             if not value
         ]
         if missing:
-            raise ConfigError(f"Missing {', '.join(missing)}. Add it to your .env file.")
+            them = "them" if len(missing) > 1 else "it"
+            raise ConfigError(f"Missing {', '.join(missing)}. Add {them} to your .env file.")
 
     def require_llm(self) -> None:
         """Check the primary model's key. A missing fallback key only disables the fallback."""
