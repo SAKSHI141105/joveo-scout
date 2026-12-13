@@ -198,3 +198,13 @@ Searches default to the last 60 days, not 30, so the outlook can see which ads s
 "It is one free call with no key, cached for the process, with one retry. If it fails, the brief keeps the local currency and the run notes say why. A missing exchange rate never stops a brief."
 
 "Conversion happens on the summary figures only. postings.json keeps each posting's own salary in its own currency, and the notes say so, so the evidence still matches the job board."
+
+## The web app (E2)
+
+"The page is a thin client. It posts the request, reads the server-sent events with fetch, and feeds each event into one pure reducer that holds the whole run: the steps done, the searches the model chose, the pending question or plan, the brief or the error. Because the reducer is pure, the tests replay event lists through it without a browser."
+
+"The two pauses look different on purpose. Questions come as option chips that are real radio buttons, so arrow keys and screen readers work for free, with an Other box for free text. The plan comes as a short summary with Looks good, Edit plan and Cancel run. A bad edit comes back from the server with the reason, shown above the plan."
+
+"Every headline number and every 'Based on N postings' link opens a drawer with the actual postings behind it, fetched by id from the run's state. Confidence is a text badge next to each finding, never only a colour. If a run fails part way, Try again resumes it from its last checkpoint instead of starting over."
+
+"I skipped shadcn/ui and wrote the few components by hand. The page needs a drawer, chips and a few cards, and that kept the dependency list to Next, React and Tailwind."
