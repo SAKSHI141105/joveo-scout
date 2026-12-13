@@ -38,7 +38,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 
 ## Phase 1. Skeleton end to end (Day 1)
 
-### F1.1 Typed state and bare graph `[ ]`
+### F1.1 Typed state and bare graph `[x]`
 - **Goal:** `ScoutState`, domain models, every node as a stub, all edges including both conditional edges, compiled with MemorySaver.
 - **Files:** `domain/models.py`, `graph/state.py`, `graph/routing.py`, `graph/builder.py`, `graph/nodes/*.py` (stubs), `tests/unit/test_routing.py`, `tests/unit/test_graph_compiles.py`.
 - **Acceptance:** graph compiles; routing functions unit tested for every branch; Mermaid export written to `docs/graph.mmd`.
