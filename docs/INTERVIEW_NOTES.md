@@ -53,3 +53,9 @@ One entry per component: how to explain it in about 60 seconds. Updated with eve
 ## Config and logging (F0.2)
 
 "All settings come from one Pydantic `Settings` class that reads `.env`. Keys are `SecretStr`, so printing the settings shows `**********` instead of the key. If a key is missing, the app stops at startup with a message naming the exact variable, rather than failing halfway through a run. Logs are JSON, one object per line, and every line carries the `run_id` and `thread_id` from Python `contextvars`, which follow each async task, so I can grep one run's whole story. Adzuna puts its key in the URL, so a redaction filter masks `app_key=` in every log line, and httpx request logging is turned down."
+
+## State and graph wiring (F1.1)
+
+"The whole graph is wired before any node does real work: every node exists as a stub, so I could test the edges first. Routing functions only read state. Nodes make the decisions using settings from the runtime context, for example `sufficiency_check` writes `sufficiency: "broaden"`, and the edge just follows it. That makes every route a pure function with a two-line test. Clients like Adzuna and the models come in through LangGraph's runtime context, not state, so they are never saved in a checkpoint and a paused run can resume with fresh clients or test fakes. The diagram in `docs/graph.mmd` is generated from the compiled graph, and a test fails if it drifts."
+
+Example of the fan-out test: 450 postings with a batch size of 80 give six `Send` objects with 80, 80, 80, 80, 80 and 50 postings, each carrying only its own batch, not the whole state.

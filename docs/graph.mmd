@@ -1,0 +1,52 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	intake_parse(intake_parse)
+	clarity_check(clarity_check)
+	ask_user(ask_user)
+	plan_search(plan_search)
+	approve_plan(approve_plan)
+	fetch_agent(fetch_agent)
+	tools(tools<hr/><small><em>__tools = search_jobs</em></small>)
+	dedupe_and_filter(dedupe_and_filter)
+	sufficiency_check(sufficiency_check)
+	broaden_search(broaden_search)
+	analyse_batch(analyse_batch)
+	merge_analysis(merge_analysis)
+	compute_stats(compute_stats)
+	write_brief(write_brief)
+	validate_brief(validate_brief)
+	finalize(finalize)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> intake_parse;
+	analyse_batch --> merge_analysis;
+	approve_plan -.-> fetch_agent;
+	approve_plan -.-> finalize;
+	ask_user --> clarity_check;
+	broaden_search --> fetch_agent;
+	clarity_check -.-> ask_user;
+	clarity_check -.-> finalize;
+	clarity_check -.-> plan_search;
+	compute_stats --> write_brief;
+	dedupe_and_filter --> sufficiency_check;
+	fetch_agent -.-> dedupe_and_filter;
+	fetch_agent -.-> tools;
+	intake_parse --> clarity_check;
+	merge_analysis --> compute_stats;
+	plan_search -.-> approve_plan;
+	plan_search -.-> fetch_agent;
+	sufficiency_check -.-> analyse_batch;
+	sufficiency_check -.-> broaden_search;
+	sufficiency_check -.-> merge_analysis;
+	tools --> fetch_agent;
+	validate_brief -.-> finalize;
+	validate_brief -.-> write_brief;
+	write_brief --> validate_brief;
+	finalize --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
