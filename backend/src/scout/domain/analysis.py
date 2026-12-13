@@ -78,6 +78,8 @@ class SalaryStats(BaseModel):
     n_disclosed: int = 0
     n_predicted_excluded: int = 0
     n_missing: int = 0
+    n_outliers_excluded: int = 0
+    n_period_guessed: int = 0
     disclosure_share: float = 0.0
     median: float | None = None
     p25: float | None = None

@@ -67,6 +67,10 @@ class Settings(BaseSettings):
     max_postings_to_analyse: int = 600
     require_plan_approval: bool = False
 
+    # Analysis thresholds (tune after looking at real runs)
+    min_disclosed_salaries: int = 5
+    salary_outlier_factor: float = 5.0
+
     # Persistence
     checkpointer: Literal["memory", "sqlite"] = "sqlite"
     sqlite_path: Path = Path("./data/scout.sqlite")

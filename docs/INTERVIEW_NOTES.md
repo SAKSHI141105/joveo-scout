@@ -112,3 +112,13 @@ Walkthrough: the plan is ["Data Analyst", "BI Analyst"]. The model calls both on
 Each broaden adds a short message to the search agent's conversation with the new plan. That restarts its per-round search cap and tells it why it is searching again. If the location was widened, that goes into the assumptions, because the figures now describe a bigger area.
 
 Searches default to the last 60 days, not 30, so the outlook can see which ads stay open past 30 days.
+
+## Salary normalization (F2.2)
+
+"Every posting gets one annual figure: the midpoint of min and max, or the single number given. A zero counts as missing, and a min above the max is swapped rather than thrown away."
+
+"Adzuna fills in a predicted salary when the ad has none. Those are a model's guess, not what the employer said, so they count neither as disclosed nor in the median. The brief says how many were left out."
+
+"The pay period is decided in a fixed order. If the model read an explicit period in the text, that wins. Next comes a strict text check: a period word only counts beside a number, like '45/hr' or '35k p.a.', so 'daily standups' or 'monthly reports' never turn a salary into a daily rate. Last comes a guess from the size of the number for that currency, for example under 200 US dollars is hourly. Every conversion and every guess is counted, so the brief can say 'two salaries were converted from hourly'."
+
+"Median and the middle 50% use Python's statistics.quantiles with the inclusive method. Under 5 disclosed salaries there is no band at all, only the lowest and highest figure, because a median of three ads is not a market rate. Values more than five times away from the median are dropped and counted, which catches a one-rupee typo or a figure with extra zeros."
