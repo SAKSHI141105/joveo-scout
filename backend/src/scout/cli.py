@@ -1,0 +1,160 @@
+"""Command line entry point.
+
+    uv run python -m scout parse "Engineer, Texas"
+    uv run python -m scout run "Data Analyst, Bangalore"
+    uv run python -m scout run "Engineer, Texas" --until clarity_check
+    uv run python -m scout resume <thread_id>
+
+`run` and `resume` use the SQLite checkpointer by default, so you can stop the process at a
+question and pick the run up later with `resume`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import sys
+import uuid
+from collections.abc import Callable
+from typing import Any
+
+from langchain_core.runnables import RunnableConfig
+from langgraph.types import Command
+
+from scout.config import ConfigError, Settings, get_settings
+from scout.graph.builder import ScoutGraph, build_graph, open_checkpointer
+from scout.graph.deps import ScoutContext, build_context
+from scout.logging import bind_run, configure_logging
+
+Ask = Callable[[str], str]
+
+
+def ask_questions(payload: dict[str, Any], ask: Ask = input) -> dict[str, str]:
+    """Show one round of questions; a number picks an option, anything else is free text."""
+    print(f"\nA few questions first (round {payload.get('round', 1)}):")
+    answers: dict[str, str] = {}
+    for q in payload.get("questions", []):
+        print(f"\n{q['text']}")
+        options = q.get("options") or []
+        for i, option in enumerate(options, start=1):
+            print(f"  {i}. {option}")
+        reply = ask("> ").strip()
+        if reply.isdigit() and 1 <= int(reply) <= len(options):
+            reply = options[int(reply) - 1]
+        answers[q["id"]] = reply
+    return answers
+
+
+async def drive(
+    graph: ScoutGraph,
+    first_input: Any,
+    config: RunnableConfig,
+    ctx: ScoutContext,
+    ask: Ask = input,
+    show: Callable[[str], None] = print,
+) -> dict[str, Any]:
+    """Stream the run, answering interrupts until it finishes or stops at --until."""
+    payload: Any = first_input
+    while True:
+        async for chunk in graph.astream(payload, config, context=ctx, stream_mode="updates"):
+            for node in chunk:
+                if node != "__interrupt__":
+                    show(f"  done: {node}")
+        snapshot = await graph.aget_state(config)
+        if snapshot.interrupts:
+            answers = ask_questions(snapshot.interrupts[0].value, ask)
+            payload = Command(resume={"answers": answers})
+            continue
+        return dict(snapshot.values) | {"__next__": list(snapshot.next)}
+
+
+def summarise(values: dict[str, Any]) -> str:
+    if values.get("stop_reason"):
+        return f"\nStopped: {values['stop_reason']}"
+    if values.get("brief_markdown"):
+        return "\n" + str(values["brief_markdown"])
+    lines = []
+    if parsed := values.get("parsed_request"):
+        lines.append(f"Request: {parsed.model_dump_json(exclude_none=True)}")
+    for qa in values.get("clarification_answers") or []:
+        lines.append(f"Q: {qa.question} A: {qa.answer}")
+    for a in values.get("assumptions") or []:
+        lines.append(f"Assumption: {a}")
+    if plan := values.get("search_plan"):
+        lines.append(f"Plan: {plan.describe()}")
+    if values.get("postings"):
+        lines.append(f"Postings fetched: {len(values['postings'])}")
+    if values.get("__next__"):
+        lines.append(f"Paused before: {', '.join(values['__next__'])}")
+    return "\n" + "\n".join(lines)
+
+
+async def _run(
+    settings: Settings, request: str | None, thread_id: str, until: str | None
+) -> dict[str, Any]:
+    ctx = build_context(settings)
+    config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
+    async with open_checkpointer(settings) as saver:
+        graph = build_graph(checkpointer=saver, interrupt_after=[until] if until else None)
+        if request is None:
+            snapshot = await graph.aget_state(config)
+            if not snapshot.next:
+                raise SystemExit(f"Nothing to resume for thread {thread_id}.")
+            first: Any = None
+            if snapshot.interrupts:
+                answers = ask_questions(snapshot.interrupts[0].value)
+                first = Command(resume={"answers": answers})
+        else:
+            first = {"raw_request": request}
+        with bind_run(uuid.uuid4().hex[:8], thread_id):
+            return await drive(graph, first, config, ctx)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="scout", description="Talent Market Scout")
+    sub = parser.add_subparsers(dest="command", required=True)
+    p_parse = sub.add_parser("parse", help="parse and judge a request, no search")
+    p_parse.add_argument("request")
+    p_run = sub.add_parser("run", help="run the agent on a request")
+    p_run.add_argument("request")
+    p_run.add_argument("--thread", default=None, help="thread id (default: random)")
+    p_run.add_argument("--until", default=None, help="stop after this node")
+    p_resume = sub.add_parser("resume", help="resume a paused run")
+    p_resume.add_argument("thread")
+    args = parser.parse_args(argv)
+
+    settings = get_settings()
+    configure_logging(settings.log_level)
+    try:
+        if args.command == "parse":
+            settings = settings.model_copy(update={"checkpointer": "memory"})
+            values = asyncio.run(
+                _run(settings, args.request, uuid.uuid4().hex[:8], "clarity_check")
+            )
+            out = {
+                "parsed_request": values["parsed_request"].model_dump()
+                if values.get("parsed_request")
+                else None,
+                "request_clear": values.get("request_clear"),
+                "questions": [q.model_dump() for q in values.get("clarification_questions") or []],
+                "assumptions": values.get("assumptions") or [],
+                "stop_reason": values.get("stop_reason"),
+            }
+            print(json.dumps(out, indent=2, ensure_ascii=False))
+            return 0
+        thread_id = (
+            args.thread if args.command == "resume" else (args.thread or uuid.uuid4().hex[:8])
+        )
+        if args.command == "run":
+            print(f"thread: {thread_id}")
+        request = args.request if args.command == "run" else None
+        values = asyncio.run(_run(settings, request, thread_id, getattr(args, "until", None)))
+        print(summarise(values))
+        return 0
+    except ConfigError as exc:
+        print(f"Setup problem: {exc}", file=sys.stderr)
+        return 2
+    except (KeyboardInterrupt, EOFError):
+        print("\nPaused. Resume later with: python -m scout resume <thread_id>", file=sys.stderr)
+        return 130
