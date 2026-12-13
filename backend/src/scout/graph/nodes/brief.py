@@ -16,6 +16,7 @@ from scout.domain.brief import (
     BriefNarrative,
     HiringOutlook,
     Insight,
+    KeyFigure,
     MarketBrief,
     Recommendations,
     RunNotes,
@@ -28,6 +29,7 @@ from scout.graph.prompts import load
 from scout.graph.state import ScoutState
 from scout.logging import get_logger
 from scout.ports.llm import StructuredOutputError
+from scout.render import format as fmt
 
 log = get_logger(__name__)
 
@@ -105,6 +107,57 @@ async def write_brief(state: ScoutState, *, runtime: Runtime[ScoutContext]) -> U
     return {"brief_attempts": attempts, "brief_draft": result.value, "run_notes": result.notes}
 
 
+def key_figures(plan: BriefPlan, stats: MarketStats) -> list[KeyFigure]:
+    """Up to four headline numbers, each with the confidence and postings of its insight."""
+    by_id = {spec.id: spec for spec in plan.insights}
+    demand = by_id.get("demand_volume")
+    pay = by_id.get("pay_band")
+    salary = stats.salary
+    figures: list[KeyFigure] = []
+    if demand is not None:
+        figures.append(
+            KeyFigure(
+                id="relevant_postings",
+                label="relevant postings",
+                value=fmt.count(stats.demand.relevant_count),
+                confidence=demand.confidence,
+                evidence_ids=demand.evidence_ids,
+            )
+        )
+    if pay is not None and salary.band_available and salary.median is not None:
+        assert salary.p25 is not None and salary.p75 is not None
+        figures += [
+            KeyFigure(
+                id="median_salary",
+                label="median salary a year",
+                value=fmt.money(salary.median, salary.currency),
+                confidence=pay.confidence,
+                evidence_ids=pay.evidence_ids,
+            ),
+            KeyFigure(
+                id="salary_band",
+                label="middle 50% of salaries",
+                value=(
+                    f"{fmt.money(salary.p25, salary.currency)} to "
+                    f"{fmt.money(salary.p75, salary.currency)}"
+                ),
+                confidence=pay.confidence,
+                evidence_ids=pay.evidence_ids,
+            ),
+        ]
+    if demand is not None and salary.n_relevant:
+        figures.append(
+            KeyFigure(
+                id="disclosure_share",
+                label="of postings show pay",
+                value=fmt.percent(salary.disclosure_share),
+                confidence=demand.confidence,
+                evidence_ids=list(salary.evidence_ids),
+            )
+        )
+    return figures
+
+
 def assemble(plan: BriefPlan, narrative: BriefNarrative, stats: MarketStats) -> MarketBrief:
     """Code builds the brief: the narrative only supplies words, filled from computed values."""
     values = plan.placeholders()
@@ -142,6 +195,7 @@ def assemble(plan: BriefPlan, narrative: BriefNarrative, stats: MarketStats) -> 
             signals=plan.outlook_signals,
         ),
         run_notes=RunNotes(),
+        figures=key_figures(plan, stats),
     )
 
 

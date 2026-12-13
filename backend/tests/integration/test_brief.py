@@ -168,3 +168,25 @@ async def test_no_conversion_without_a_chosen_currency() -> None:
     out = await run_from_dedupe(AnalystModels(postings, briefs=[draft()]), postings, fx=fx)
     assert fx.calls == []
     assert out["stats"].salary.currency == "INR"
+
+
+async def test_key_figures_carry_values_confidence_and_evidence() -> None:
+    postings = make_postings(60)
+    out = await run_from_dedupe(AnalystModels(postings, briefs=[draft()]), postings)
+    brief: MarketBrief = out["brief"]
+    figures = {f.id: f for f in brief.figures}
+    assert list(figures) == [
+        "relevant_postings",
+        "median_salary",
+        "salary_band",
+        "disclosure_share",
+    ]
+    assert figures["relevant_postings"].value == "54"
+    assert figures["median_salary"].value.startswith("₹")
+    assert " to " in figures["salary_band"].value
+    assert figures["disclosure_share"].value.endswith("%")
+    for figure in brief.figures:
+        assert figure.evidence_ids
+        assert figure.confidence in {"High", "Medium", "Low"}
+    # Each figure's text also appears in the brief's own wording or is a plain count.
+    assert figures["median_salary"].value in brief.summary
