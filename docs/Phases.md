@@ -98,7 +98,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Edge cases:** zero postings, all duplicates, broaden that finds nothing new.
 - **Commit:** `feat(graph): add dedupe and broaden loop`
 
-### F2.2 Salary normalization `[ ]`
+### F2.2 Salary normalization `[x]`
 - **Files:** `analysis/salary.py`, `tests/unit/test_salary.py`.
 - **Acceptance:** median and quartiles correct on hand-computed fixtures; predicted excluded; hourly and monthly converted; under 5 disclosed gives no band.
 - **Verify:** `uv run pytest tests/unit/test_salary.py -v`.
