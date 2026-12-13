@@ -135,7 +135,7 @@ def create_app(
 
     @app.get("/api/health")
     async def health() -> dict[str, bool]:
-        return {"ok": True}
+        return {"ok": True, "demo": settings.demo_mode}
 
     @app.post("/api/runs")
     async def start_run(body: StartRun, request: Request) -> StreamingResponse:

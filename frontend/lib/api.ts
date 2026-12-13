@@ -72,6 +72,12 @@ export async function getPostings(threadId: string, ids: string[]): Promise<Post
   return response.json();
 }
 
+export async function isDemo(): Promise<boolean> {
+  const response = await fetch(`${API_URL}/api/health`);
+  if (!response.ok) return false;
+  return Boolean((await response.json()).demo);
+}
+
 export async function getCurrency(userId: string): Promise<string | null> {
   const response = await fetch(`${API_URL}/api/users/${encodeURIComponent(userId)}/preferences`);
   if (!response.ok) return null;

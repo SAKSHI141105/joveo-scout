@@ -64,6 +64,7 @@ export interface MarketBrief {
   };
   run_notes: RunNotes;
   figures: KeyFigure[];
+  demo?: boolean;
 }
 
 export interface Posting {

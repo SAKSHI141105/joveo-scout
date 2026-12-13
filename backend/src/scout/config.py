@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     fx_base_url: str = "https://api.frankfurter.dev/v1"
     fx_timeout_seconds: float = 10.0
 
+    # Demo mode: made-up postings and fixed rules, no keys needed. Never real data.
+    demo_mode: bool = False
+
     # LLMs
     llm_primary: str = "google_genai:gemini-2.5-flash"
     llm_fallback: str | None = "groq:llama-3.3-70b-versatile"

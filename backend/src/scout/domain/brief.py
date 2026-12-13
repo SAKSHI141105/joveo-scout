@@ -96,3 +96,4 @@ class MarketBrief(BaseModel):
     hiring_outlook: HiringOutlook
     run_notes: RunNotes
     figures: list[KeyFigure] = Field(default_factory=list)
+    demo: bool = False  # made-up postings from demo mode, never real data

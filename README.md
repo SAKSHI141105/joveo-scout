@@ -56,6 +56,8 @@ Nothing to install. The repo has a dev container that sets up Python, uv, Node a
 2. Press Code, then Codespaces, then Create codespace on main. The first start takes a few minutes.
 3. In the terminal, run `bash .devcontainer/start.sh`. Open the Ports tab and press the globe icon next to port 3000 to open the web app. The web app passes `/api` calls to the API on port 8000, so only port 3000 needs opening.
 
+No keys yet? Run `bash .devcontainer/start.sh --demo`, or `uv run python -m scout --demo run "Engineer, Texas"` from `backend/`. Demo mode uses made-up postings and fixed rules instead of a language model, so you can click through the questions, the plan and the brief. Every demo brief says it is demo data, and the CLI refuses to save a demo run in `samples/`.
+
 ## Setup
 
 Needs Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). Everything used is free and open source, and every API has a free tier with no card required.

@@ -20,11 +20,17 @@ class ScoutContext:
     jobs: JobsProvider
     models: ChatModels
     fx: FxRates | None = None
+    demo: bool = False
 
 
 def build_context(settings: Settings) -> ScoutContext:
     """Real clients for a run. Fails fast, naming any missing key."""
     from scout.adapters.llm_factory import ModelSet
+
+    if settings.demo_mode:
+        from scout.adapters.demo import DemoJobs, DemoModels
+
+        return ScoutContext(settings=settings, jobs=DemoJobs(), models=DemoModels(), demo=True)
 
     return ScoutContext(
         settings=settings,

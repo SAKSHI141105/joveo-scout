@@ -7,7 +7,7 @@ import { PlanCard } from "@/components/PlanCard";
 import { QuestionCard } from "@/components/QuestionCard";
 import { RequestBar } from "@/components/RequestBar";
 import { Timeline } from "@/components/Timeline";
-import { getCurrency, resumeRun, setCurrency, startRun } from "@/lib/api";
+import { getCurrency, isDemo, resumeRun, setCurrency, startRun } from "@/lib/api";
 import { activeLabel, initialState, reducer } from "@/lib/run";
 import type { ScoutEvent } from "@/lib/types";
 
@@ -27,6 +27,7 @@ export default function ScoutPage() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [currency, setCurrencyState] = useState("");
   const [slowStart, setSlowStart] = useState(false);
+  const [demo, setDemo] = useState(false);
   const [evidence, setEvidence] = useState<EvidenceRequest | null>(null);
   const abort = useRef<AbortController | null>(null);
   const user = useRef<string>("");
@@ -35,6 +36,9 @@ export default function ScoutPage() {
     user.current = userId();
     getCurrency(user.current)
       .then((code) => setCurrencyState(code ?? ""))
+      .catch(() => undefined);
+    isDemo()
+      .then(setDemo)
       .catch(() => undefined);
     return () => abort.current?.abort();
   }, []);
@@ -118,6 +122,13 @@ export default function ScoutPage() {
           )}
         </div>
       </header>
+
+      {demo && (
+        <p className="bg-med-bg px-6 py-2 text-center text-sm text-med-fg">
+          Demo mode: the postings are made up so you can try the app without API keys. They are
+          not real job market data.
+        </p>
+      )}
 
       <RequestBar
         key={state.phase === "idle" ? "idle" : "used"}

@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # Starts the API on port 8000 and the web app on port 3000. Stop both with Ctrl+C.
+# Add --demo to try it with made-up postings and no API keys.
 set -euo pipefail
+
+if [ "${1:-}" = "--demo" ]; then
+  export DEMO_MODE=true
+  echo "Demo mode: made-up postings, not real job market data."
+fi
 
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.local/bin:$PATH"
