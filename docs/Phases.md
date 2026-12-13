@@ -181,8 +181,9 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Built:** approve, edit or cancel. A bad edit is shown again with the reason, up to 3 times, then the last plan is used with a run note. The country cannot be edited. CLI flag `--approve-plan`; API field `require_plan_approval`.
 - **Commit:** `feat(graph): add plan approval interrupt`
 
-### E4 Deploy `[ ]`
+### E4 Deploy `[~]`
 - **Acceptance:** Vercel frontend and Render backend live; README lists the link and free-tier limits (Render sleeps after inactivity, so the first request is slow; disk is temporary, so threads reset on restart).
+- **Built:** `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`, `render.yaml`, and the README steps. Both images were built and started locally. The live deploy needs Sakshi's Render and Vercel sign-up and her keys, so the link goes in the README after that.
 - **Commit:** `chore(deploy): add render and vercel config`
 
 ### E5 Long-term memory with Store (bonus) `[x]`

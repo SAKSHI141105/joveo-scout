@@ -208,3 +208,9 @@ Searches default to the last 60 days, not 30, so the outlook can see which ads s
 "Every headline number and every 'Based on N postings' link opens a drawer with the actual postings behind it, fetched by id from the run's state. Confidence is a text badge next to each finding, never only a colour. If a run fails part way, Try again resumes it from its last checkpoint instead of starting over."
 
 "I skipped shadcn/ui and wrote the few components by hand. The page needs a drawer, chips and a few cards, and that kept the dependency list to Next, React and Tailwind."
+
+## Deploy (E4)
+
+"The API ships as one small Docker image: Python 3.12 slim, dependencies installed by uv from the lock file, running as a non-root user. Render builds it from render.yaml, and the keys are entered in Render's dashboard, never in the repo. The web app goes on Vercel with one setting, the API's address."
+
+"The free tiers shape the demo. Render sleeps when idle, so the page tells the user it is waking the server if the first event takes more than a few seconds. Its disk is temporary, so a paused run does not survive a redeploy there. Locally, docker compose keeps both in a volume. The fix for production is Postgres for the checkpointer and the store, which is a change in one builder function."

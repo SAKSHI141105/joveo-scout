@@ -1,0 +1,25 @@
+# Render blueprint for the API (free plan). Create it from this file in the Render
+# dashboard, then fill in the keys there. Keys are never stored in this repo.
+services:
+  - type: web
+    name: joveo-scout-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      # The Vercel address of the web app, for example https://joveo-scout.vercel.app
+      - key: API_CORS_ORIGINS
+        sync: false
+      - key: LOG_LEVEL
+        value: INFO
