@@ -175,8 +175,9 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Verify:** `docker compose up`, open `http://localhost:3000`, run "Engineer, Texas", answer, read the brief, click a number.
 - **Commit:** `feat(ui): add scout ui with pause handling`
 
-### E3 Plan approval pause `[ ]`
+### E3 Plan approval pause `[x]`
 - **Acceptance:** with approval on, the run pauses after planning; approve or edit; edits are validated.
+- **Built:** approve, edit or cancel. A bad edit is shown again with the reason, up to 3 times, then the last plan is used with a run note. The country cannot be edited. CLI flag `--approve-plan`; API field `require_plan_approval`.
 - **Commit:** `feat(graph): add plan approval interrupt`
 
 ### E4 Deploy `[ ]`

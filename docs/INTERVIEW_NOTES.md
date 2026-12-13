@@ -172,3 +172,13 @@ Searches default to the last 60 days, not 30, so the outlook can see which ads s
 "Two guards keep it honest. A run that is already moving, or one with no question pending, refuses a resume with 409, and a resume can name the question id it answers, so an old browser tab cannot answer a question that was already answered. A failure inside the graph becomes an error event instead of a broken connection, and a heartbeat goes out after 15 quiet seconds so a proxy does not close a slow run."
 
 "Each request builds fresh clients, so the per-run limit on job searches starts at zero every time. Missing keys come back as a 503 that names the key, before any stream starts."
+
+## Plan approval, the second pause (E3)
+
+"With approval on, the run stops after planning and shows the search plan: the job titles, the place, how far back to look and how many postings to aim for. The user can approve it, edit it or cancel. Cancel ends the run before a single search, and the brief says why."
+
+"Edits are checked by code. Titles are tidied and deduplicated, at most five, the date range stays within 1 to 120 days, and the country cannot change, because the country decides which job board is searched. A bad edit comes back with the reason in plain words and the plan as it was."
+
+"The retry is a second interrupt() inside the same node. On resume LangGraph replays the earlier answers in order, so the node has no side effects before its interrupts. After three bad edits it keeps the last good plan and says so in the run notes, so a run can never get stuck at this step."
+
+"It is off by default, because the brief wants a clear request to go straight through. The web page turns it on."

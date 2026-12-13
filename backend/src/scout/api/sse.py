@@ -47,6 +47,10 @@ def summarise(node: str, update: dict[str, Any] | None) -> str:
         return "Answers received."
     if node == "plan_search" and (plan := u.get("search_plan")):
         return f"Search plan: {plan.describe()}."
+    if node == "approve_plan":
+        if u.get("stop_reason"):
+            return "Stopped at the search plan."
+        return "Plan approved."
     if node == "tools":
         return f"Searched the job board ({_plural(len(u.get('postings') or []), 'posting')} back)."
     if node == "dedupe_and_filter":
