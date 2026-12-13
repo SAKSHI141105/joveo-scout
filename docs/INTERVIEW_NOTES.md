@@ -89,3 +89,16 @@ The CLI uses the same `drive()` loop the tests use: stream node updates, and whe
 One thing I was careful about: Adzuna puts the API key in the query string, so error messages never include the URL, and the log formatter masks `app_key=` anyway. The tests check the key never appears in an error.
 
 The test fixture is labelled synthetic: I wrote it by hand in Adzuna's documented response shape because I had no key while building. It only tests field mapping; every sample and every number in a brief comes from real API runs.
+
+## Search plan and the tool-calling fetch loop (F1.6)
+
+"The jobs API is a real LangChain tool. `plan_search` asks the model for 2 to 5 title variants employers actually use, and code pins the parts the model must not change: the role stays first and the country always comes from the request. Then `fetch_agent` gets the plan and decides the searches itself: which title, which page, how far back. It can ask for several searches in one turn, and the ToolNode runs them in parallel."
+
+The tool returns a `Command`, not a string. The `Command` puts the full 50 postings into graph state and gives the model only a short summary: returned, new to this run, total available, five sample titles, searches left. That keeps the model's context small and stops it from ever seeing whole job ads.
+
+Guards I can point to in code:
+- `fetch_agent` trims tool calls to whichever is smaller, the run budget (15) or the per-round cap (8), before they reach the ToolNode, so every tool call in the history always gets an answer and the model never sees a broken conversation.
+- If the model never calls the tool, code searches page 1 of each planned title itself and says so in run notes.
+- A rate limit or timeout comes back as a short error result and a `fetch_errors` entry; the loop carries on with what it has.
+
+Walkthrough: the plan is ["Data Analyst", "BI Analyst"]. The model calls both on page 1. Results: 50 new of 120 available, and 20 new of 20. It then asks for page 2 of Data Analyst, gets 30 back with 0 new, and stops. State now has 100 raw postings, `fetch_calls` 3 and `volume_by_query` {data analyst: 120, bi analyst: 20}.

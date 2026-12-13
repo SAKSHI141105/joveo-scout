@@ -2,7 +2,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from scout.cli import ask_questions, drive, summarise
 from scout.graph.builder import build_graph, make_serde
-from tests.fakes.context import ScriptedModels, context_with
+from tests.fakes.context import ScriptedModels, context_with, plan_for
 
 ENG_TX = {"role": "Engineer", "location": "Texas", "country_code": "us"}
 SWE = {"role": "Software Engineer", "location": "Austin, Texas", "country_code": "us"}
@@ -30,6 +30,7 @@ async def test_drive_answers_the_pause_and_finishes() -> None:
                 {"clear": False, "questions": q, "refined": ENG_TX},
                 {"clear": True, "refined": SWE},
             ],
+            "plan": [plan_for(SWE)],
         }
     )
     graph = build_graph(checkpointer=InMemorySaver(serde=make_serde()))
