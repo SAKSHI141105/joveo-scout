@@ -45,6 +45,42 @@ export interface RunNotes {
   issues: string[];
 }
 
+export interface CountItem {
+  name: string;
+  count: number;
+  share: number;
+  evidence_ids: string[];
+}
+
+export interface SalaryChart {
+  currency: string;
+  period: string;
+  minimum: number;
+  p25: number;
+  median: number;
+  p75: number;
+  maximum: number;
+  n_disclosed: number;
+  evidence_ids: string[];
+}
+
+export interface FreshnessChart {
+  n_dated: number;
+  share_7d: number;
+  share_30d: number;
+  stale_share: number;
+  median_age_days: number | null;
+}
+
+export interface BriefCharts {
+  skills: CountItem[];
+  seniority: CountItem[];
+  work_mode: CountItem[];
+  employers: CountItem[];
+  salary: SalaryChart | null;
+  freshness: FreshnessChart | null;
+}
+
 export interface MarketBrief {
   role: string;
   location: string;
@@ -64,6 +100,7 @@ export interface MarketBrief {
   };
   run_notes: RunNotes;
   figures: KeyFigure[];
+  charts?: BriefCharts;
   demo?: boolean;
 }
 

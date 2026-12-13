@@ -22,6 +22,13 @@
   --color-low-bg: #f3f4f6;
   --color-hard-fg: #9f1239;
   --color-hard-bg: #ffe4e6;
+  --color-data-teal: #66aecc;
+  --color-data-indigo: #5a54ba;
+  --color-data-amber: #cc9048;
+  --color-data-pink: #c66096;
+  --color-band-from: #4252c3;
+  --color-band-to: #a187ec;
+  --color-glow-peach: #eee1e4;
 
   --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -64,6 +71,38 @@ body {
   background: var(--grad-cta);
 }
 
+.bg-hero {
+  background:
+    radial-gradient(60% 80% at 85% 10%, rgb(238 225 228 / 0.55) 0%, transparent 60%),
+    radial-gradient(50% 60% at 10% 90%, rgb(102 174 204 / 0.35) 0%, transparent 60%),
+    var(--grad-band);
+}
+
+.bg-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.18) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, #ffffff 0%, #eee1e4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.border-gradient {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    var(--grad-cta) border-box;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f1efe9 0%, #f9f8f4 50%, #f1efe9 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -77,6 +116,29 @@ body {
     opacity: 1;
     transform: none;
   }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-grow {
+  transform-origin: left;
+  animation: grow 500ms ease-out both;
 }
 
 @keyframes pulse-soft {

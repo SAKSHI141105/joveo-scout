@@ -80,3 +80,23 @@ def test_cli_demo_run_writes_a_labelled_brief(
     text = (tmp_path / "out" / "brief.md").read_text()
     assert "made-up demo postings" in text
     assert "Demo data" in text
+
+
+def test_demo_brief_carries_chart_data(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import json
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("CHECKPOINTER", "memory")
+    from scout.config import get_settings
+
+    get_settings.cache_clear()
+    try:
+        assert main(["--demo", "run", "Data Analyst, Bangalore", "--out", "out"]) == 0
+    finally:
+        get_settings.cache_clear()
+    charts = json.loads((tmp_path / "out" / "brief.json").read_text())["charts"]
+    assert charts["skills"] and charts["skills"][0]["share"] > 0
+    salary = charts["salary"]
+    assert salary["minimum"] <= salary["p25"] <= salary["median"] <= salary["p75"]
+    assert salary["p75"] <= salary["maximum"]
+    assert charts["freshness"]["n_dated"] > 0

@@ -14,7 +14,9 @@ from scout.analysis.insights import BriefPlan, plan_brief
 from scout.analysis.narrative import check, fill, matching_title, safe_narrative
 from scout.domain.analysis import MarketStats
 from scout.domain.brief import (
+    BriefCharts,
     BriefNarrative,
+    FreshnessChart,
     HiringOutlook,
     Insight,
     KeyFigure,
@@ -22,6 +24,7 @@ from scout.domain.brief import (
     Recommendations,
     RunNotes,
     SalaryBand,
+    SalaryChart,
 )
 from scout.domain.models import COUNTRY_NAMES
 from scout.graph.deps import ScoutContext
@@ -109,6 +112,53 @@ async def write_brief(state: ScoutState, *, runtime: Runtime[ScoutContext]) -> U
             ],
         }
     return {"brief_attempts": attempts, "brief_draft": result.value, "run_notes": result.notes}
+
+
+CHART_SKILLS = 10
+CHART_EMPLOYERS = 5
+
+
+def charts(stats: MarketStats) -> BriefCharts:
+    """Chart data for the web app, copied from the stats. Every value is computed by code."""
+    salary = stats.salary
+    salary_chart = None
+    if (
+        salary.band_available
+        and salary.minimum is not None
+        and salary.p25 is not None
+        and salary.median is not None
+        and salary.p75 is not None
+        and salary.maximum is not None
+    ):
+        salary_chart = SalaryChart(
+            currency=salary.currency,
+            period=salary.period,
+            minimum=salary.minimum,
+            p25=salary.p25,
+            median=salary.median,
+            p75=salary.p75,
+            maximum=salary.maximum,
+            n_disclosed=salary.n_disclosed,
+            evidence_ids=salary.evidence_ids,
+        )
+    recency = stats.recency
+    freshness = None
+    if recency.n_dated:
+        freshness = FreshnessChart(
+            n_dated=recency.n_dated,
+            share_7d=recency.share_7d,
+            share_30d=recency.share_30d,
+            stale_share=recency.stale_share,
+            median_age_days=recency.median_age_days,
+        )
+    return BriefCharts(
+        skills=stats.skills[:CHART_SKILLS],
+        seniority=stats.seniority_mix,
+        work_mode=stats.work_mode_mix,
+        employers=stats.demand.top_employers[:CHART_EMPLOYERS],
+        salary=salary_chart,
+        freshness=freshness,
+    )
 
 
 def key_figures(plan: BriefPlan, stats: MarketStats) -> list[KeyFigure]:
@@ -200,6 +250,7 @@ def assemble(plan: BriefPlan, narrative: BriefNarrative, stats: MarketStats) -> 
         ),
         run_notes=RunNotes(),
         figures=key_figures(plan, stats),
+        charts=charts(stats),
     )
 
 
