@@ -1,0 +1,42 @@
+# Install once: cd backend && uv run pre-commit install --config ../.pre-commit-config.yaml
+# Run on everything: uv run pre-commit run --all-files --config ../.pre-commit-config.yaml
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=800"]
+      - id: check-merge-conflict
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-yaml
+      - id: check-toml
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
+
+  # Blocks commits that contain API keys or other secrets.
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+
+  - repo: local
+    hooks:
+      # House style: no em dashes anywhere in the repo (pattern is the UTF-8 bytes of the em dash).
+      - id: no-em-dash
+        name: no em dashes
+        language: pygrep
+        entry: '\xe2\x80\x94'
+        types: [text]
+      # The assessment PDF (or any PDF) must never be committed.
+      - id: no-pdf
+        name: no pdf files
+        language: fail
+        entry: "PDF files must not be committed (the assessment document stays private)."
+        files: '\.pdf$'
