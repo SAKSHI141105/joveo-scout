@@ -169,10 +169,11 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Verify:** `uv run uvicorn --factory scout.api.app:app_factory` then `curl -N -X POST localhost:8000/api/runs -H 'content-type: application/json' -d '{"request":"Engineer, Texas"}'`.
 - **Commit:** `feat(api): add run endpoints with sse`
 
-### E2 Next.js UI with pause handling `[ ]`
+### E2 Next.js UI with pause handling `[x]`
 - **Files:** `frontend/*`.
 - **Acceptance:** progress timeline, question card, brief view with confidence badges, outlook pill, evidence drawer, run notes, error and empty states; keyboard accessible.
 - **Verify:** `docker compose up`, open `http://localhost:3000`, run "Engineer, Texas", answer, read the brief, click a number.
+- **Built:** Next.js 16 App Router and Tailwind 4, with small hand-written components instead of shadcn/ui, to keep dependencies to Next, React and Tailwind. The brief JSON gained `figures` (headline numbers with their evidence) for the stat tiles. Tests cover the SSE parser, the run reducer and display helpers. Checked against the real API with scripted models; a browser check waits for the first live run, since this build machine has no browser.
 - **Commit:** `feat(ui): add scout ui with pause handling`
 
 ### E3 Plan approval pause `[x]`

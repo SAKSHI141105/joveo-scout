@@ -11,7 +11,9 @@ Every number in the brief is computed in Python from live postings and can be tr
 3. **Searches with a tool.** The model plans title variants and calls a `search_jobs` tool backed by the free Adzuna API. The tool returns a short summary to the model, while full postings go straight into state.
 4. **Broadens when data is thin.** After removing duplicates, if fewer than 30 postings match, it widens titles and dates, then the location, at most twice, then carries on and says the results are directional.
 5. **Analyses in parallel.** Postings are split into token-sized batches and read in parallel with LangGraph `Send`. Code then merges skill spellings and computes demand, pay, recency, confidence and the hiring outlook.
-6. **Writes a checked brief.** Summary, insights with confidence tags and posting counts, recommendations, hiring outlook and run notes, as JSON and Markdown.
+6. **Lets you check the plan.** Optionally pauses again to show the search plan, which you can approve, edit or cancel.
+7. **Remembers and converts.** A currency you name is remembered for your next run, and salaries are converted with the day's ECB rate.
+8. **Writes a checked brief.** Summary, insights with confidence tags and posting counts, recommendations, hiring outlook and run notes, as JSON and Markdown.
 
 ## How it works
 
@@ -21,7 +23,9 @@ graph TD
   clarity_check -->|clear| plan_search
   clarity_check -->|vague| ask_user -->|answers| clarity_check
   clarity_check -->|cannot run| finalize
-  plan_search --> fetch_agent
+  plan_search -->|approval off| fetch_agent
+  plan_search -->|approval on| approve_plan -->|approved or edited| fetch_agent
+  approve_plan -->|cancelled| finalize
   fetch_agent -->|tool calls| tools --> fetch_agent
   fetch_agent -->|done| dedupe_and_filter --> sufficiency_check
   sufficiency_check -->|too few, retries left| broaden_search --> fetch_agent
@@ -99,6 +103,19 @@ curl -N -X POST localhost:8000/api/runs -H 'content-type: application/json' \
 ```
 
 The run streams server-sent events: `run_started`, `node_finished`, `tool_call`, then `interrupt` (questions to answer) or `done` (the brief). Answer with `POST /api/runs/<thread_id>/resume` and a body like `{"resume": {"r1q1": "Software"}}`. Send `"require_plan_approval": true` to pause at the search plan too, then resume with `{"resume": {"decision": "approve"}}`, `{"decision": "cancel"}` or `{"decision": "edit", "plan": {"title_variants": ["BI Analyst"], "max_days_old": 30}}`. Add `"user_id"` to a run and a currency it names is remembered; `GET` or `PUT /api/users/<user_id>/preferences` with `{"currency": "USD"}` reads or sets it. A resume with an empty body (`{}`) retries a run that failed part way, from its last saved step. `GET /api/runs/<thread_id>` gives the status, `GET /api/runs/<thread_id>/brief?format=md` the brief, and `GET /api/runs/<thread_id>/postings?ids=a,b` the postings behind a figure.
+
+### In the browser
+
+The web app lives in `frontend/` (Next.js and Tailwind). With the API running on port 8000:
+
+```bash
+cd frontend
+cp .env.example .env.local     # NEXT_PUBLIC_API_URL=http://localhost:8000
+npm install
+npm run dev                    # open http://localhost:3000
+```
+
+Type a request, watch each step finish, answer the questions or check the search plan, then read the brief. Every headline number and every "Based on N postings" link opens the postings behind it. Downloads give the same JSON and Markdown as the command line.
 
 ## Samples
 
