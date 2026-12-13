@@ -46,7 +46,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Edge cases:** retry and clarify counters at their limits.
 - **Commit:** `feat(graph): add typed state and bare graph`
 
-### F1.2 LLM factory with structured calls `[ ]`
+### F1.2 LLM factory with structured calls `[x]`
 - **Goal:** primary and fallback models from env via `init_chat_model`; `structured_call` with validation feedback and fallback.
 - **Files:** `ports/llm.py`, `adapters/llm_factory.py`, `tests/unit/test_structured_retry.py`.
 - **Acceptance:** with a fake model that returns bad JSON once, the call succeeds on retry; with two failures, the fallback is used; with all failing, `StructuredOutputError` is raised.

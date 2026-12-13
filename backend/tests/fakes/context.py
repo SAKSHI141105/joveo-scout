@@ -26,7 +26,7 @@ class NoModels:
         raise AssertionError("unexpected tool-model call")
 
 
-def test_settings(**overrides: Any) -> Settings:
+def fake_settings(**overrides: Any) -> Settings:
     base: dict[str, Any] = {"checkpointer": "memory", "llm_fallback": None}
     base.update(overrides)
     return Settings(_env_file=None, **base)  # type: ignore[call-arg]
@@ -34,5 +34,5 @@ def test_settings(**overrides: Any) -> Settings:
 
 def make_context(**settings_overrides: Any) -> ScoutContext:
     return ScoutContext(
-        settings=test_settings(**settings_overrides), jobs=NoJobs(), models=NoModels()
+        settings=fake_settings(**settings_overrides), jobs=NoJobs(), models=NoModels()
     )
