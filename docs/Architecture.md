@@ -174,19 +174,22 @@ class Posting(BaseModel):
 ```python
 @tool
 async def search_jobs(
-    what: str,              # keywords, e.g. "data analyst"
-    where: str,             # e.g. "Bangalore"
-    country: str,           # Adzuna country code, e.g. "in"
-    page: int = 1,          # 1-based
+    what: str,  # keywords, e.g. "data analyst"
+    where: str,  # e.g. "Bangalore"; empty means the plan's
+    state_in: Annotated[Any, InjectedState],  # injected, hidden from the model
+    call_id: Annotated[str, InjectedToolCallId],  # injected
+    page: int = 1,  # 1-based
     max_days_old: int = 30,
-    runtime: ToolRuntime,   # injected: state, context (deps), tool_call_id. verify
 ) -> Command:
-    """Search live job postings on Adzuna. Returns how many postings came back,
-    how many are new, and a few sample titles. Call again with page+1 for more,
-    or with another title variant."""
+    """Search live job postings. Returns how many came back, how many are new,
+    how many exist in total, a few sample titles and the searches left."""
+    ctx = get_runtime(ScoutContext).context  # jobs provider and settings
 ```
 
-- The model sees only a compact summary per call: `{"returned": 50, "new_unique": 41, "total_available": 1834, "sample_titles": [...], "budget_left": 9}`. Full postings go straight into state through `Command(update={"postings": [...], ...})`, so 50 job ads never flood the context window.
+The country is not a tool argument: it always comes from the search plan, so the model cannot search a market the user did not ask about. State and the runtime context are injected instead of using a typed `ToolRuntime`, because pydantic would otherwise try to build a schema for the context's Protocol fields.
+
+
+- The model sees only a compact summary per call: `{"returned": 50, "new_unique": 41, "total_available": 1834, "sample_titles": [...], "searches_left": 9}`. Full postings go straight into state through `Command(update={"postings": [...], ...})`, so 50 job ads never flood the context window.
 - `results_per_page` is fixed at 50 by the adapter (Adzuna's practical max).
 - Guards: max 8 tool calls per fetch round, `ADZUNA_MAX_CALLS_PER_RUN` overall, and `route_after_fetch` stops the loop when either is hit.
 - The adapter: `httpx.AsyncClient(timeout=10s)`, `tenacity` retry on 429, 5xx and timeouts with exponential backoff and jitter (3 attempts, honours `Retry-After`), then a typed `JobsProviderError`. The tool turns that into a ToolMessage like "Adzuna rate limit hit, retried 3 times. Try fewer calls." and a `fetch_errors` entry.

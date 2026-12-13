@@ -4,7 +4,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from scout.graph.builder import build_graph, mermaid
 from scout.graph.state import merge_dicts
-from tests.fakes.context import ScriptedModels, context_with
+from tests.fakes.context import ScriptedModels, context_with, plan_for
 
 DIAGRAM = Path(__file__).resolve().parents[3] / "docs" / "graph.mmd"
 
@@ -24,7 +24,13 @@ async def test_stub_graph_runs_to_the_end_with_a_checkpointer() -> None:
     graph = build_graph(checkpointer=InMemorySaver())
     config = {"configurable": {"thread_id": "t-1"}}
     parsed = {"role": "Data Analyst", "location": "Bangalore", "country_code": "in"}
-    models = ScriptedModels({"intake": [parsed], "clarity": [{"clear": True, "refined": parsed}]})
+    models = ScriptedModels(
+        {
+            "intake": [parsed],
+            "clarity": [{"clear": True, "refined": parsed}],
+            "plan": [plan_for(parsed)],
+        }
+    )
     out = await graph.ainvoke(
         {"raw_request": "Data Analyst, Bangalore"}, config, context=context_with(models)
     )

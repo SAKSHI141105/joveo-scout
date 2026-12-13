@@ -8,7 +8,7 @@ from langgraph.types import Command
 
 from scout.graph.builder import build_graph, make_serde, open_checkpointer
 from scout.graph.nodes.clarify import NO_ANSWER
-from tests.fakes.context import ScriptedModels, context_with, fake_settings
+from tests.fakes.context import ScriptedModels, context_with, fake_settings, plan_for
 
 ENG_TX = {"role": "Engineer", "location": "Texas", "country_code": "us"}
 SWE_AUSTIN = {"role": "Software Engineer", "location": "Austin, Texas", "country_code": "us"}
@@ -25,7 +25,11 @@ def cfg(thread: str) -> dict[str, Any]:
 
 async def test_engineer_texas_pauses_and_resumes() -> None:
     models = ScriptedModels(
-        {"intake": [ENG_TX], "clarity": [UNCLEAR, {"clear": True, "refined": SWE_AUSTIN}]}
+        {
+            "intake": [ENG_TX],
+            "clarity": [UNCLEAR, {"clear": True, "refined": SWE_AUSTIN}],
+            "plan": [plan_for(SWE_AUSTIN)],
+        }
     )
     ctx = context_with(models)
     graph = build_graph(checkpointer=InMemorySaver(serde=make_serde()))
@@ -49,7 +53,11 @@ async def test_engineer_texas_pauses_and_resumes() -> None:
 async def test_resume_from_a_fresh_graph_with_sqlite(tmp_path: Path) -> None:
     settings = fake_settings(checkpointer="sqlite", sqlite_path=tmp_path / "scout.sqlite")
     models = ScriptedModels(
-        {"intake": [ENG_TX], "clarity": [UNCLEAR, {"clear": True, "refined": SWE_AUSTIN}]}
+        {
+            "intake": [ENG_TX],
+            "clarity": [UNCLEAR, {"clear": True, "refined": SWE_AUSTIN}],
+            "plan": [plan_for(SWE_AUSTIN)],
+        }
     )
     ctx = context_with(models)
     async with open_checkpointer(settings) as saver:
@@ -82,7 +90,9 @@ async def test_vague_answer_two_rounds_then_assume() -> None:
         "refined": ENG_TX,
         "assumptions": ["Read 'Engineer' as Software Engineer, the largest market."],
     }
-    models = ScriptedModels({"intake": [ENG_TX], "clarity": [UNCLEAR, narrower, forced]})
+    models = ScriptedModels(
+        {"intake": [ENG_TX], "clarity": [UNCLEAR, narrower, forced], "plan": [plan_for(ENG_TX)]}
+    )
     ctx = context_with(models)
     graph = build_graph(checkpointer=InMemorySaver(serde=make_serde()))
 

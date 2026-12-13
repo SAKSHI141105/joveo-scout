@@ -78,7 +78,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 - **Edge cases:** 429 with `Retry-After`, timeout, malformed JSON, zero results.
 - **Commit:** `feat(jobs): add adzuna adapter with retries`
 
-### F1.6 Plan, jobs tool and fetch loop `[ ]`
+### F1.6 Plan, jobs tool and fetch loop `[x]`
 - **Goal:** `plan_search`, `search_jobs` `@tool` returning `Command`, `fetch_agent` with `bind_tools`, `ToolNode`, `route_after_fetch` guards.
 - **Files:** `graph/nodes/plan.py`, `graph/tools.py`, `graph/nodes/fetch.py`, `graph/prompts/plan.md`, `graph/prompts/fetch.md`, `tests/integration/test_fetch_loop.py`.
 - **Acceptance:** the model issues tool calls with its own arguments; postings accumulate in state; the model only sees summaries; loop stops at the call cap.
