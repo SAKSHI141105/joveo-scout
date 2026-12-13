@@ -239,3 +239,31 @@ async def test_preferences_round_trip() -> None:
             assert bad.status_code == 400
             run = await client.post("/api/runs", json={"request": "x", "user_id": "a b"})
             assert run.status_code == 422
+
+
+async def test_failed_run_can_be_retried_from_where_it_stopped() -> None:
+    models = ScriptedModels(
+        {
+            "intake": [ENG_TX],
+            "clarity": [UNCLEAR, {"clear": True, "refined": SWE_AUSTIN}],
+            "plan": [RuntimeError("down"), plan_for(SWE_AUSTIN)],
+        },
+    )
+    async with client_for(models) as (client, _):
+        events = await start(client, "Engineer, Texas")
+        thread_id = events[0][1]["thread_id"]
+        failed = parse(
+            (await client.post(f"/api/runs/{thread_id}/resume", json={"resume": ANSWERS})).text
+        )
+        assert failed[-1][0] == "error"
+        assert (await client.get(f"/api/runs/{thread_id}")).json()["status"] == "failed"
+        retried = parse((await client.post(f"/api/runs/{thread_id}/resume", json={})).text)
+        assert retried[-1][0] == "done"
+
+
+async def test_paused_run_needs_answers() -> None:
+    async with client_for(engineer_texas()) as (client, _):
+        events = await start(client, "Engineer, Texas")
+        thread_id = events[0][1]["thread_id"]
+        response = await client.post(f"/api/runs/{thread_id}/resume", json={})
+        assert response.status_code == 422
