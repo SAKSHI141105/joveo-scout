@@ -133,7 +133,9 @@ class Settings(BaseSettings):
         ]
         if missing:
             them = "them" if len(missing) > 1 else "it"
-            raise ConfigError(f"Missing {', '.join(missing)}. Add {them} to your .env file.")
+            raise ConfigError(
+                f"Missing {', '.join(missing)}. Add {them} to .env or to your host's settings."
+            )
 
     def require_llm(self) -> None:
         """Check the primary model's key. A missing fallback key only disables the fallback."""
@@ -142,7 +144,8 @@ class Settings(BaseSettings):
         key = self.key_for(provider)
         if var is not None and (key is None or not key.get_secret_value()):
             raise ConfigError(
-                f"Missing {var} for LLM_PRIMARY={self.llm_primary}. Add it to your .env file."
+                f"Missing {var} for LLM_PRIMARY={self.llm_primary}. "
+                "Add it to .env or to your host's settings."
             )
 
 

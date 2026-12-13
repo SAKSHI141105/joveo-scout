@@ -153,6 +153,29 @@ All settings are in [.env.example](.env.example) with their defaults. The ones y
 
 Salaries come in the country's own currency. Name another one in the request ("Data Analyst, Bangalore, salaries in USD") and the figures are converted with that day's European Central Bank rate from [Frankfurter](https://frankfurter.dev), free and keyless. The brief states the rate and its date. If the rate cannot be fetched, the brief stays in the local currency and says so. With `--user` (or `user_id` in the API) the choice is remembered for the next run.
 
+## Run it with Docker
+
+```bash
+cp .env.example .env    # add the keys
+docker compose up --build
+```
+
+Open http://localhost:3000. Paused runs and remembered preferences live in a Docker volume, so they survive a restart.
+
+## Deploy (free tiers)
+
+The API goes on Render and the web app on Vercel. Both have free plans that need no card.
+
+1. **API on Render.** In the Render dashboard choose New, then Blueprint, and pick this repository. It reads `render.yaml`. Fill in `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `GOOGLE_API_KEY` and, optionally, `GROQ_API_KEY`. Leave `API_CORS_ORIGINS` for step 3.
+2. **Web app on Vercel.** Import the repository, set Root Directory to `frontend`, and add `NEXT_PUBLIC_API_URL` with the Render address (for example `https://joveo-scout-api.onrender.com`).
+3. **Connect them.** Back in Render, set `API_CORS_ORIGINS` to the Vercel address and redeploy.
+
+What the free plans mean for a demo:
+
+- Render puts the API to sleep when nobody uses it, so the first request after a quiet spell can take about a minute. The page says so while it waits.
+- Render's free disk is temporary, so paused runs and remembered currencies are lost when the service restarts or redeploys. For anything lasting, swap SQLite for Postgres (see Architecture).
+- Every run counts against the Adzuna and Gemini free quotas. `ADZUNA_MAX_CALLS_PER_RUN` caps the searches per run.
+
 ## Known limitations
 
 - Adzuna returns a short snippet of each posting, not the full text, so less common skills are undercounted. The brief says so.
