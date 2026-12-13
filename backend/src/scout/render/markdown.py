@@ -47,11 +47,16 @@ def _run_notes(notes: RunNotes) -> list[str]:
 def render_brief(brief: MarketBrief) -> str:
     recs = brief.recommendations
     outlook = brief.hiring_outlook
+    source = "made-up demo postings" if brief.demo else "live job postings"
     lines = [
         f"# {brief.role} in {brief.location}",
         "",
-        f"_Market brief from live job postings, {brief.generated_at:%d %b %Y, %H:%M} UTC._",
+        f"_Market brief from {source}, {brief.generated_at:%d %b %Y, %H:%M} UTC._",
         "",
+    ]
+    if brief.demo:
+        lines += ["> **Demo data.** Made up by the app for practice, not real job market data.", ""]
+    lines += [
         "## Summary",
         "",
         brief.summary,

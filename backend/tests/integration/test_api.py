@@ -73,7 +73,7 @@ async def start(client: httpx.AsyncClient, request: str) -> list[tuple[str, Any]
 
 async def test_health() -> None:
     async with client_for(engineer_texas()) as (client, _):
-        assert (await client.get("/api/health")).json() == {"ok": True}
+        assert (await client.get("/api/health")).json() == {"ok": True, "demo": False}
 
 
 async def test_start_pauses_with_questions_then_resume_finishes() -> None:

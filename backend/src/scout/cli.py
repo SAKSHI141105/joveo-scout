@@ -215,6 +215,11 @@ async def _fetch(settings: Settings, what: str, where: str, country: str) -> int
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scout", description="Talent Market Scout")
+    parser.add_argument(
+        "--demo",
+        action="store_true",
+        help="try it with made-up postings and no API keys (never real data)",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     p_parse = sub.add_parser("parse", help="parse and judge a request, no search")
     p_parse.add_argument("request")
@@ -239,7 +244,19 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     settings = get_settings()
+    if args.demo:
+        settings = settings.model_copy(update={"demo_mode": True})
     configure_logging(settings.log_level)
+    out = getattr(args, "out", None)
+    if settings.demo_mode and out and "samples" in Path(out).resolve().parts:
+        print(
+            "Demo runs can't be saved in samples/, because the samples must come from real "
+            "runs. Drop --demo, or pick another --out folder.",
+            file=sys.stderr,
+        )
+        return 2
+    if settings.demo_mode:
+        print("Demo mode: made-up postings, not real job market data.")
     try:
         if args.command == "fetch":
             return asyncio.run(_fetch(settings, args.what, args.where, args.country))

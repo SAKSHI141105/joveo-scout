@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.runtime import Runtime
 
+from scout.adapters.demo import DEMO_NOTE
 from scout.analysis.confidence import Thresholds
 from scout.analysis.insights import BriefPlan, plan_brief
 from scout.analysis.narrative import check, fill, matching_title, safe_narrative
@@ -87,6 +88,9 @@ async def write_brief(state: ScoutState, *, runtime: Runtime[ScoutContext]) -> U
     plan = brief_plan(state, Thresholds.from_settings(runtime.context.settings))
     if not plan.insights:
         # Nothing was found: no wording to ask for, the plain template says so honestly.
+        return {"brief_attempts": attempts, "brief_draft": None}
+    if runtime.context.demo:
+        # No language model in demo mode: the plain template words the brief.
         return {"brief_attempts": attempts, "brief_draft": None}
     messages = [
         SystemMessage(content=load("brief")),
@@ -222,6 +226,9 @@ async def validate_brief(state: ScoutState, *, runtime: Runtime[ScoutContext]) -
         "brief_feedback": None,
         "brief": assemble(plan, narrative, stats),
     }
+    if runtime.context.demo:
+        update["brief"] = update["brief"].model_copy(update={"demo": True})
+        notes.insert(0, DEMO_NOTE)
     if notes:
         update["run_notes"] = notes
     return update

@@ -38,7 +38,14 @@ export function BriefView({ brief, markdown, onEvidence }: Props) {
           <h2 className="font-display text-2xl font-semibold text-ink-navy md:text-[28px] md:leading-9">
             {brief.role}, {brief.location}
           </h2>
-          <p className="mt-1 text-sm text-text-subtle">From live job postings, {generated}</p>
+          <p className="mt-1 text-sm text-text-subtle">
+            {brief.demo ? "From made-up demo postings" : "From live job postings"}, {generated}
+          </p>
+          {brief.demo && (
+            <p className="mt-2 inline-block rounded-full bg-med-bg px-3 py-1 text-xs font-medium text-med-fg">
+              Demo data, not real postings
+            </p>
+          )}
         </div>
         <div className="max-w-sm text-right">
           <OutlookPill label={outlook.label} />
