@@ -91,7 +91,7 @@ Keys needed before Phase 1 ends: Adzuna, plus Gemini or Groq.
 
 ## Phase 2. Analysis and brief (Day 2)
 
-### F2.1 Dedupe, sufficiency and broaden loop `[ ]`
+### F2.1 Dedupe, sufficiency and broaden loop `[x]`
 - **Files:** `analysis/dedupe.py`, `graph/nodes/dedupe.py`, `graph/nodes/sufficiency.py`, `graph/nodes/broaden.py`, tests.
 - **Acceptance:** duplicates removed by id and by normalized key; fewer than `MIN_RELEVANT_POSTINGS` triggers broaden at most twice; run notes say so when continuing short.
 - **Verify:** `uv run pytest tests/unit/test_dedupe.py tests/integration/test_broaden_loop.py`; live: a niche request such as "Glassblower, Shimla".

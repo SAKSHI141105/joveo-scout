@@ -73,7 +73,7 @@ class SearchPlan(BaseModel):
     title_variants: list[str] = Field(min_length=1, max_length=8)
     location: str
     country_code: str
-    max_days_old: int = Field(default=30, ge=1, le=120)
+    max_days_old: int = Field(default=60, ge=1, le=120)
     target_postings: int = Field(default=150, ge=10, le=600)
 
     def describe(self) -> str:

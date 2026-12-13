@@ -128,7 +128,7 @@ class SearchPlan(BaseModel):
     location: str  # Adzuna "where"
     country_code: str
     distance_km: int | None
-    max_days_old: int  # default 30
+    max_days_old: int  # default 60, so ads still open after 30 days are visible
     target_postings: int  # default 150
 
 
@@ -155,7 +155,7 @@ class Posting(BaseModel):
 | `intake_parse` | `raw_request`, Store prefs | `parsed_request`, `assumptions` | yes, structured `ParsedRequest` | Fallback model, then a regex split on the comma ("role, location") with an assumption note. |
 | `clarity_check` | `parsed_request`, `clarification_answers`, `clarify_rounds` | `request_clear`, `ambiguities`, `clarification_questions`, refined `parsed_request` | yes, structured `ClarityVerdict` | Treat as unclear only if role or location is empty, else clear with an assumption. |
 | `ask_user` | `clarification_questions` | `clarification_answers`, `clarify_rounds` | no | Nothing before `interrupt()`, so re-execution on resume is safe. |
-| `plan_search` | `parsed_request` | `search_plan` | yes, structured `SearchPlan` | Default plan: role as the only variant, location as given, 30 days, 150 target. |
+| `plan_search` | `parsed_request` | `search_plan` | yes, structured `SearchPlan` | Default plan: role as the only variant, location as given, 60 days, 150 target. |
 | `approve_plan` | `search_plan` | `search_plan`, `plan_approved` | no | Invalid edit is rejected with a message and asked again (bounded). |
 | `fetch_agent` | `search_plan`, `messages`, `fetch_calls` | `messages` (AI message, maybe with tool calls) | yes, `bind_tools([search_jobs])` | Model error: stop fetching, note it, continue with postings so far. |
 | `tools` (ToolNode) | tool calls | `postings`, `fetch_calls`, `fetch_errors`, `market_volume`, `messages` | no | Tool never raises. It returns an error ToolMessage so the model can adapt. |
@@ -179,7 +179,7 @@ async def search_jobs(
     state_in: Annotated[Any, InjectedState],  # injected, hidden from the model
     call_id: Annotated[str, InjectedToolCallId],  # injected
     page: int = 1,  # 1-based
-    max_days_old: int = 30,
+    max_days_old: int | None = None,  # default: the plan's (60)
 ) -> Command:
     """Search live job postings. Returns how many came back, how many are new,
     how many exist in total, a few sample titles and the searches left."""
@@ -229,7 +229,7 @@ Consistency per insight type: salary is consistent when `(P75 - P25) / median <=
 | `fresh_volume` | relevant postings from the last 30 days |
 | `employer_breadth` | distinct employers among relevant postings |
 | `top3_share` | share of relevant postings from the top 3 employers |
-| `stale_share` | share of relevant postings older than 30 days (ads that stay open) |
+| `stale_share` | share of relevant postings older than 30 days (ads that stay open). Searches default to the last 60 days so this is visible; broadening widens to 120. |
 | `pay_dispersion` | `(P75 - P25) / median`, only with 5+ disclosed salaries |
 
 1. **Hard to fill** if `fresh_volume >= 20` and (`stale_share >= 0.4` or `pay_dispersion >= 0.6`): strong demand plus ads that stay open or stretched pay.

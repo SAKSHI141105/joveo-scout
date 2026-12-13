@@ -52,6 +52,7 @@ class ScoutState(TypedDict, total=False):
     # Cleaning and the broaden loop
     deduped_postings: list[Posting]
     prefilter_relevant_ids: list[str]
+    duplicates_removed: int
     retry_count: int
     broaden_history: Annotated[list[str], operator.add]
     # Written by sufficiency_check, read by route_after_sufficiency.
