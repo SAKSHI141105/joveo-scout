@@ -54,6 +54,8 @@
   --spot: rgb(108 90 228 / 0.1);
   --skeleton-a: #f1efe9;
   --skeleton-b: #f9f8f4;
+  --scroll-thumb: rgb(77 68 218 / 0.35);
+  --scroll-thumb-hover: rgb(77 68 218 / 0.6);
   color-scheme: light;
 }
 
@@ -89,6 +91,8 @@
   --spot: rgb(143 135 255 / 0.16);
   --skeleton-a: #1a1a35;
   --skeleton-b: #24244a;
+  --scroll-thumb: rgb(143 135 255 / 0.35);
+  --scroll-thumb-hover: rgb(143 135 255 / 0.6);
   color-scheme: dark;
 }
 
@@ -295,43 +299,33 @@ body {
     0 10px 50px -10px var(--glow-a);
 }
 
-/* The 3D scene in the hero: cards orbiting a globe, CSS transforms only. */
-.scene {
-  perspective: 900px;
+/* The hero picture: a ring tilted by squashing it, a light going round, labels that float. */
+.ring-tilt {
+  transform: translate(-50%, -50%) scaleY(0.42);
 }
 
-.orbit {
-  transform-style: preserve-3d;
-  animation: orbit 26s linear infinite;
+.ring-spin {
+  animation: ring-spin 14s linear infinite;
 }
 
-.orbit > * {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform-style: preserve-3d;
-}
-
-.face-front {
-  animation: counter 26s linear infinite;
-}
-
-@keyframes orbit {
-  from {
-    transform: rotateX(62deg) rotateZ(0deg);
-  }
+@keyframes ring-spin {
   to {
-    transform: rotateX(62deg) rotateZ(360deg);
+    transform: rotate(360deg);
   }
 }
 
-/* Undo the card's place on the ring and the ring's spin, so each label faces the viewer. */
-@keyframes counter {
-  from {
-    transform: rotateZ(calc(var(--a) * -1)) rotateX(-62deg);
+/* A small float that never leaves the label's place on the ring. */
+.label-float {
+  animation: label-float 6s ease-in-out infinite;
+}
+
+@keyframes label-float {
+  0%,
+  100% {
+    transform: translateY(0);
   }
-  to {
-    transform: rotateZ(calc(var(--a) * -1 - 360deg)) rotateX(-62deg);
+  50% {
+    transform: translateY(-4px);
   }
 }
 
@@ -355,6 +349,36 @@ body {
   to {
     background-position: 0 0, 220px 0;
   }
+}
+
+/* Scrollbars: thin and rounded, in the theme's colours, for the page and scroll areas in cards. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scroll-thumb);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

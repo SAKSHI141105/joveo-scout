@@ -121,43 +121,45 @@ export function ThemeToggle() {
   );
 }
 
+// Four labels on the ring, one on each diagonal, so the layout is symmetric and nothing
+// crosses the globe. Positions are percentages of the square scene, so they scale with it.
 const ORBIT_CARDS = [
-  { label: "Jobs open", angle: 0 },
-  { label: "Pay range", angle: 90 },
-  { label: "Top skills", angle: 180 },
-  { label: "Outlook", angle: 270 },
+  { label: "Jobs open", left: "15%", top: "35%", delay: "0s" },
+  { label: "Pay range", left: "85%", top: "35%", delay: "-1.5s" },
+  { label: "Top skills", left: "15%", top: "65%", delay: "-3s" },
+  { label: "Outlook", left: "85%", top: "65%", delay: "-4.5s" },
 ];
 
 /**
- * A 3D scene for the hero: a glowing globe with four brief cards circling it. Pure CSS
- * transforms, so it loads instantly and needs no 3D library. It shows labels only, no numbers.
+ * The hero picture: a glowing globe on a tilted ring, with four brief labels pinned to the ring
+ * and a small light travelling round it. Plain CSS, so it loads instantly. Labels only, no numbers.
  */
 export function HeroScene() {
   return (
-    <div className="scene relative mx-auto aspect-square w-full max-w-[340px]" aria-hidden="true">
-      <div className="globe absolute left-1/2 top-1/2 size-40 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full">
+    <div className="relative mx-auto aspect-square w-full max-w-[340px]" aria-hidden="true">
+      <div className="ring-tilt absolute left-1/2 top-1/2 aspect-square w-[97%]">
+        <div className="absolute inset-0 rounded-full border border-white/30" />
+        <div className="ring-spin absolute inset-0">
+          <span className="absolute left-1/2 top-0 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_14px_4px_rgb(255_255_255/0.6)]" />
+        </div>
+      </div>
+      <div className="globe absolute left-1/2 top-1/2 aspect-square w-[42%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full">
         <div className="globe-lines absolute inset-0 rounded-full" />
       </div>
-      <div className="orbit absolute inset-0">
-        <div className="absolute left-1/2 top-1/2 size-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/25" />
-        {ORBIT_CARDS.map((card) => (
+      {ORBIT_CARDS.map((card) => (
+        <div
+          key={card.label}
+          className="absolute -translate-x-1/2 -translate-y-1/2"
+          style={{ left: card.left, top: card.top }}
+        >
           <div
-            key={card.label}
-            style={
-              {
-                transform: `rotateZ(${card.angle}deg) translateX(140px)`,
-                "--a": `${card.angle}deg`,
-              } as React.CSSProperties
-            }
+            className="label-float glow-ring whitespace-nowrap rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#1e1e54] backdrop-blur"
+            style={{ animationDelay: card.delay }}
           >
-            <div className="face-front">
-              <div className="glow-ring -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#1e1e54] backdrop-blur">
-                {card.label}
-              </div>
-            </div>
+            {card.label}
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
   );
 }

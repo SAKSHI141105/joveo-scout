@@ -18,6 +18,7 @@ import {
   AlertIcon,
   ClockIcon,
 } from "./Icons";
+import { CurrencySelect } from "./CurrencySelect";
 import { HeroScene, SpotlightCard } from "./Effects";
 
 export const CURRENCIES = ["", "USD", "EUR", "GBP", "INR", "AUD", "CAD", "SGD"];
@@ -127,20 +128,15 @@ export function Hero({ busy, currency, onCurrency, onSubmit }: Props) {
                 />
                 Let me review the search plan first
               </label>
-              <label className="inline-flex items-center gap-2">
-                Salaries in
-                <select
+              <div className="inline-flex items-center gap-2">
+                <span aria-hidden="true">Salaries in</span>
+                <CurrencySelect
+                  label="Salaries in"
                   value={currency}
-                  onChange={(e) => onCurrency(e.target.value)}
-                  className="rounded-[var(--radius-chip)] bg-surface px-2 py-1 text-text"
-                >
-                  {CURRENCIES.map((code) => (
-                    <option key={code} value={code}>
-                      {code || "local currency"}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  options={CURRENCIES}
+                  onChange={onCurrency}
+                />
+              </div>
             </div>
           </form>
         </div>
