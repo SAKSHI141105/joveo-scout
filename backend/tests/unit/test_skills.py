@@ -118,3 +118,29 @@ def test_merge_first_group_wins() -> None:
         "a2": "A1",
         "a3": "A3",
     }
+
+
+def test_hyphen_space_and_case_variants_merge_without_a_model() -> None:
+    out = canonical_skills(
+        {
+            "a": ["Full Stack", "Machine-Learning"],
+            "b": ["full-stack"],
+            "c": ["fullstack", "Data_Visualization"],
+            "d": ["Full Stack"],
+        }
+    )
+    assert out == {
+        "a": ["Full Stack", "Machine learning"],
+        "b": ["Full Stack"],
+        "c": ["Full Stack", "Data visualization"],
+        "d": ["Full Stack"],
+    }
+    assert unknown_keys({"a": ["Full Stack", "full-stack", "CI-CD"]}) == [
+        "full stack",
+        "full-stack",
+    ]
+
+
+def test_symbols_keep_their_identity_under_loose_matching() -> None:
+    out = canonical_skills({"a": ["C++", "C#", "C", ".NET", "Node.js"]})
+    assert out["a"] == ["C++", "C#", "C", ".NET", "Node.js"]

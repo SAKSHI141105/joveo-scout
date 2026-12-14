@@ -43,7 +43,8 @@ One entry per component: how to explain it in about 60 seconds. Updated with eve
 - *Why not let the LLM write the whole brief?* Numbers would not be traceable or repeatable.
 - *What if Adzuna rate-limits you live?* Backoff with Retry-After, then the tool tells the model and the run continues with what it has; run notes say what happened.
 - *What if the user answers "any"?* One more narrower question, then proceed with a stated assumption.
-- *Why Gemini Flash primary?* Higher free tokens-per-minute and a big context window, which suits batch analysis; Groq is the fast fallback.
+- *Why Groq gpt-oss primary?* It was Gemini Flash at first, but the Gemini free tier returned 403 for my project and Groq retired Llama. gpt-oss-120b and 20b run on one free Groq key. Free gpt-oss-120b allows 8000 tokens a minute, so batches are 4000 tokens, one at a time, and a 413 splits the batch.
+- *Why JSON schema mode, not tool calls?* On gpt-oss, tool-call output often failed with "Failed to parse tool call arguments as JSON" or called a tool that did not exist. Groq's JSON schema mode returns the object directly, and Pydantic still validates it.
 - *What's the weakest part?* Adzuna gives snippets only, so skills are undercounted; and outlook has no supply side.
 
 ## Tooling (F0.1)

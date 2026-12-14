@@ -7,6 +7,7 @@ the clarifying questions, plan approval, dedupe, batching, statistics and checks
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import re
@@ -95,9 +96,20 @@ def _payload(messages: Sequence[Any], tag: str) -> Any:
 
 
 class DemoModels:
-    """Answers each step with simple fixed rules instead of a language model."""
+    """Answers each step with simple fixed rules instead of a language model.
+
+    `delay_seconds` pauses each step, to preview the waiting screen as a slow free model would.
+    """
+
+    def __init__(self, delay_seconds: float = 0.0) -> None:
+        self.delay_seconds = max(0.0, delay_seconds)
+
+    async def _pause(self) -> None:
+        if self.delay_seconds:
+            await asyncio.sleep(self.delay_seconds)
 
     async def structured(self, schema: Any, messages: Sequence[Any], *, task: str) -> Any:
+        await self._pause()
         handler = getattr(self, f"_{task}", None)
         if handler is None:  # broaden and brief use the graph's own plain fallbacks
             raise StructuredOutputError(f"demo mode has no rule for {task}")
@@ -176,6 +188,7 @@ class DemoModels:
 
     def with_tools(self, tools: Sequence[Any]) -> Any:
         async def turn(history: list[Any]) -> AIMessage:
+            await self._pause()
             if any(isinstance(m, ToolMessage) for m in history):
                 return AIMessage(content="I have enough postings.")
             plan_text = next(

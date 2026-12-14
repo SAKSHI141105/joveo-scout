@@ -34,6 +34,8 @@ repos:
         language: pygrep
         entry: '\xe2\x80\x94'
         types: [text]
+        # Real sample runs keep the postings' own text, which may contain em dashes.
+        exclude: ^samples/
       # The assessment PDF (or any PDF) must never be committed.
       - id: no-pdf
         name: no pdf files

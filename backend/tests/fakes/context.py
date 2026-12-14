@@ -27,11 +27,14 @@ class NoModels:
 
 
 def fake_settings(**overrides: Any) -> Settings:
-    # No broadening by default, so graph tests that are not about it stay short.
+    # No broadening by default, so graph tests that are not about it stay short. Batch and
+    # search budgets are pinned so tests keep their numbers when the shipped defaults change.
     base: dict[str, Any] = {
         "checkpointer": "memory",
         "llm_fallback": None,
         "max_broaden_retries": 0,
+        "batch_token_budget": 12000,
+        "adzuna_max_calls_per_run": 15,
     }
     base.update(overrides)
     return Settings(_env_file=None, **base)  # type: ignore[call-arg]

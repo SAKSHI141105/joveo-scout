@@ -30,7 +30,12 @@ def build_context(settings: Settings) -> ScoutContext:
     if settings.demo_mode:
         from scout.adapters.demo import DemoJobs, DemoModels
 
-        return ScoutContext(settings=settings, jobs=DemoJobs(), models=DemoModels(), demo=True)
+        return ScoutContext(
+            settings=settings,
+            jobs=DemoJobs(),
+            models=DemoModels(settings.demo_delay_seconds),
+            demo=True,
+        )
 
     return ScoutContext(
         settings=settings,

@@ -19,13 +19,13 @@
       "description": "Adzuna app key, shown next to the app id.",
       "documentationUrl": "https://developer.adzuna.com/signup"
     },
-    "GOOGLE_API_KEY": {
-      "description": "Gemini API key from Google AI Studio (free, no card).",
-      "documentationUrl": "https://aistudio.google.com/app/apikey"
-    },
     "GROQ_API_KEY": {
-      "description": "Optional. Groq key for the backup model.",
+      "description": "Groq key for the main and backup models (free, no card).",
       "documentationUrl": "https://console.groq.com/keys"
+    },
+    "GOOGLE_API_KEY": {
+      "description": "Optional. Gemini key, only if you switch LLM_PRIMARY to a Gemini model.",
+      "documentationUrl": "https://aistudio.google.com/app/apikey"
     }
   },
   "customizations": {

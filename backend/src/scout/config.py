@@ -43,7 +43,8 @@ class Settings(BaseSettings):
     # Jobs data
     adzuna_app_id: str = ""
     adzuna_app_key: SecretStr = SecretStr("")
-    adzuna_max_calls_per_run: int = 15
+    # Adzuna's free plan allows only a few calls, so each run uses at most this many.
+    adzuna_max_calls_per_run: int = 6
     adzuna_timeout_seconds: float = 10.0
 
     # Currency conversion (free, no key). Off keeps salaries in the local currency.
@@ -53,12 +54,16 @@ class Settings(BaseSettings):
 
     # Demo mode: made-up postings and fixed rules, no keys needed. Never real data.
     demo_mode: bool = False
+    # Demo only: seconds each made-up model step waits, to preview the waiting screen.
+    demo_delay_seconds: float = 0.0
 
-    # LLMs
-    llm_primary: str = "google_genai:gemini-2.5-flash"
-    llm_fallback: str | None = "groq:llama-3.3-70b-versatile"
+    # LLMs. Groq's free tier runs both gpt-oss models with one GROQ_API_KEY.
+    llm_primary: str = "groq:openai/gpt-oss-120b"
+    llm_fallback: str | None = "groq:openai/gpt-oss-20b"
     llm_temperature: float = 0.0
-    llm_timeout_seconds: float = 60.0
+    llm_timeout_seconds: float = 90.0
+    # Reasoning effort for gpt-oss models: "low" keeps runs inside free per-minute limits.
+    llm_reasoning_effort: str | None = "low"
     google_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
@@ -70,11 +75,13 @@ class Settings(BaseSettings):
     max_broaden_retries: int = 2
     max_clarify_rounds: int = 2
     batch_threshold: int = 200
-    batch_token_budget: int = 12000
+    # Tokens of posting text per analysis call. Groq's free tier allows 8000 tokens a minute
+    # for gpt-oss-120b, prompt included, so 4000 leaves room for the prompt and the answer.
+    batch_token_budget: int = 4000
     max_tool_calls_per_round: int = 8
     max_postings_to_analyse: int = 600
     # Parallel batch calls at once; keeps free-tier rate limits happy.
-    llm_max_concurrency: int = 2
+    llm_max_concurrency: int = 1
     require_plan_approval: bool = False
 
     # Analysis thresholds (tune after looking at real runs)

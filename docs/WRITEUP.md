@@ -12,7 +12,7 @@ Three choices carry most of the weight:
 - **The tool keeps the context small.** `search_jobs` returns a one-line summary to the model (returned, new, total available, sample titles, searches left) and writes full postings straight into state with `Command`. Fifty job ads never enter the prompt.
 - **Parallel batches with `Send`.** Postings are split into batches sized to a token budget (80 by default) and analysed in the same step. Results combine through a list reducer and are merged in queue order, so four batches give exactly the same result as one.
 
-Models are configured as `provider:model` strings through `init_chat_model`: Gemini 2.5 Flash as primary and Groq Llama 3.3 70B as fallback, both free tiers. Structured output is retried once with the validation error, then the fallback is tried, then the node degrades with a note.
+Models are configured as `provider:model` strings through `init_chat_model`: Groq gpt-oss-120b as primary and gpt-oss-20b as fallback, on Groq's free tier. Gemini was the first choice, but its free tier returned 403 for my project, and Groq retired its Llama models, so both now run on one free Groq key. gpt-oss uses Groq's JSON schema mode instead of tool calls, because tool calls often came back as malformed JSON. Structured output is retried once with the validation error, then the fallback is tried, then the node degrades with a note.
 
 ## Human in the loop
 

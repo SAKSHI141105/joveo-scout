@@ -9,6 +9,7 @@ from langgraph.runtime import Runtime
 from pydantic import BaseModel, Field
 
 from scout.domain.models import ADZUNA_COUNTRIES, ClarifyingQuestion, ParsedRequest
+from scout.domain.places import resolve_location
 from scout.graph.deps import ScoutContext
 from scout.graph.memory import clean_currency, load_prefs
 from scout.graph.nodes import Update
@@ -36,13 +37,16 @@ class ClarityVerdict(BaseModel):
 def normalise(parsed: ParsedRequest) -> ParsedRequest:
     """Tidy fields and fill the currency from the country when the user named none."""
     code = (parsed.country_code or "").strip().lower() or None
+    location = parsed.location.strip()
+    if code not in ADZUNA_COUNTRIES and (found := resolve_location(location)):
+        location, code = found
     currency = (parsed.currency or "").strip().upper() or None
     if currency is None and code in ADZUNA_COUNTRIES:
         currency = ADZUNA_COUNTRIES[code]
     return parsed.model_copy(
         update={
             "role": parsed.role.strip(),
-            "location": parsed.location.strip(),
+            "location": location,
             "country_code": code,
             "currency": currency,
         }
@@ -50,8 +54,15 @@ def normalise(parsed: ParsedRequest) -> ParsedRequest:
 
 
 def split_fallback(raw: str) -> ParsedRequest:
-    """Used only when every model failed: 'role, location' split on the first comma."""
-    role, _, location = raw.partition(",")
+    """Used only when every model failed: 'role, location' split on the first comma.
+
+    Without a comma, 'Data Analyst in Pune' is split on the last ' in '.
+    """
+    role, comma, location = raw.partition(",")
+    if not comma:
+        head, sep, tail = raw.rpartition(" in ")
+        if sep and head.strip() and tail.strip():
+            role, location = head, tail
     return ParsedRequest(role=role.strip(), location=location.strip())
 
 
@@ -92,8 +103,8 @@ async def intake_parse(state: ScoutState, *, runtime: Runtime[ScoutContext]) -> 
         update: Update = {
             "parsed_request": normalise(split_fallback(raw)),
             "assumptions": [
-                "The language model was unavailable, so the request was split on its first "
-                "comma into role and location."
+                "The language model was unavailable, so the request was split into role and "
+                "location by its comma."
             ],
         }
         named = None
@@ -178,6 +189,17 @@ async def clarity_check(state: ScoutState, *, runtime: Runtime[ScoutContext]) ->
     if not refined.location:
         refined = refined.model_copy(update={"location": parsed.location})
     update["parsed_request"] = refined
+
+    # An answer to "which location?" settles it even when the model could not read it.
+    if not refined.is_supported_country:
+        for qa in reversed(state.get("clarification_answers") or []):
+            if found := resolve_location(qa.answer):
+                location, code = found
+                refined = normalise(
+                    refined.model_copy(update={"location": location, "country_code": code})
+                )
+                update["parsed_request"] = refined
+                break
 
     # Location the jobs source cannot search: ask once, then stop with a clear message.
     if not refined.is_supported_country:

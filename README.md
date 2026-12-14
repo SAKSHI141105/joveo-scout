@@ -53,7 +53,7 @@ The full diagram is generated from code into [docs/graph.mmd](docs/graph.mmd). D
 
 Nothing to install. The repo has a dev container that sets up Python, uv, Node and both apps.
 
-1. On the repo page, go to Settings, then Secrets and variables, then Codespaces, and add `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` and `GOOGLE_API_KEY` (and `GROQ_API_KEY` if you have one). They reach the Codespace as environment variables, so no `.env` file is needed.
+1. On the repo page, go to Settings, then Secrets and variables, then Codespaces, and add `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` and `GROQ_API_KEY` (`GOOGLE_API_KEY` only if you switch to Gemini). They reach the Codespace as environment variables, so no `.env` file is needed.
 2. Press Code, then Codespaces, then Create codespace on main. The first start takes a few minutes.
 3. In the terminal, run `bash .devcontainer/start.sh`. Open the Ports tab and press the globe icon next to port 3000 to open the web app. The web app passes `/api` calls to the API on port 8000, so only port 3000 needs opening.
 
@@ -76,8 +76,8 @@ Then add three keys to `.env`:
 | Variable | Where to get it |
 |---|---|
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Free account at developer.adzuna.com |
-| `GOOGLE_API_KEY` | Free key at aistudio.google.com (Gemini 2.5 Flash, the primary model) |
-| `GROQ_API_KEY` | Optional free key at console.groq.com (Llama 3.3 70B, the fallback model) |
+| `GROQ_API_KEY` | Free key at console.groq.com, no card. It runs both models: gpt-oss-120b as primary and gpt-oss-20b as fallback |
+| `GOOGLE_API_KEY` | Optional. Only if you set `LLM_PRIMARY` to a Gemini model. Some Google projects get a 403 saying the free tier is unavailable |
 
 Check the Adzuna keys with one search:
 
@@ -155,11 +155,14 @@ All settings are in [.env.example](.env.example) with their defaults. The ones y
 
 | Variable | Default | What it does |
 |---|---|---|
-| `LLM_PRIMARY` / `LLM_FALLBACK` | Gemini 2.5 Flash / Groq Llama 3.3 70B | Any LangChain `provider:model` string, including a local Ollama model |
-| `ADZUNA_MAX_CALLS_PER_RUN` | 15 | Searches per run, protects the free quota |
+| `LLM_PRIMARY` / `LLM_FALLBACK` | `groq:openai/gpt-oss-120b` / `groq:openai/gpt-oss-20b` | Any LangChain `provider:model` string, including Gemini or a local Ollama model |
+| `LLM_REASONING_EFFORT` | low | gpt-oss only. Low keeps each call small and quick |
+| `ADZUNA_MAX_CALLS_PER_RUN` | 6 | Searches per run, protects the free quota |
 | `MIN_RELEVANT_POSTINGS` | 30 | Below this the agent broadens |
 | `MAX_BROADEN_RETRIES` | 2 | How many times it may broaden |
-| `LLM_MAX_CONCURRENCY` | 2 | Parallel batch calls, kept low for free-tier rate limits |
+| `LLM_MAX_CONCURRENCY` | 1 | Parallel batch calls, one at a time for free-tier rate limits |
+| `BATCH_TOKEN_BUDGET` | 4000 | Posting text per analysis call, under Groq's 8000 tokens a minute |
+| `DEMO_DELAY_SECONDS` | 0 | Demo mode only: a pause per model step, to preview the waiting screen |
 | `CONFIDENCE_HIGH_N`, `CONFIDENCE_MEDIUM_N` | 30, 10 | Confidence thresholds |
 
 ## Currency
@@ -179,7 +182,7 @@ Open http://localhost:3000. Paused runs and remembered preferences live in a Doc
 
 The API goes on Render and the web app on Vercel. Both have free plans that need no card.
 
-1. **API on Render.** In the Render dashboard choose New, then Blueprint, and pick this repository. It reads `render.yaml`. Fill in `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `GOOGLE_API_KEY` and, optionally, `GROQ_API_KEY`. Leave `API_CORS_ORIGINS` for step 3.
+1. **API on Render.** In the Render dashboard choose New, then Blueprint, and pick this repository. It reads `render.yaml`. Fill in `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` and `GROQ_API_KEY` (`GOOGLE_API_KEY` is optional). Leave `API_CORS_ORIGINS` for step 3.
 2. **Web app on Vercel.** Import the repository, set Root Directory to `frontend`, and add `NEXT_PUBLIC_API_URL` with the Render address (for example `https://joveo-scout-api.onrender.com`).
 3. **Connect them.** Back in Render, set `API_CORS_ORIGINS` to the Vercel address and redeploy.
 
@@ -187,10 +190,11 @@ What the free plans mean for a demo:
 
 - Render puts the API to sleep when nobody uses it, so the first request after a quiet spell can take about a minute. The page says so while it waits.
 - Render's free disk is temporary, so paused runs and remembered currencies are lost when the service restarts or redeploys. For anything lasting, swap SQLite for Postgres (see Architecture).
-- Every run counts against the Adzuna and Gemini free quotas. `ADZUNA_MAX_CALLS_PER_RUN` caps the searches per run.
+- Every run counts against the Adzuna and Groq free quotas. `ADZUNA_MAX_CALLS_PER_RUN` caps the searches per run.
 
 ## Known limitations
 
+- Groq's free tier allows about 8000 tokens a minute for gpt-oss-120b, so a full run can take a few minutes while the client waits out rate limits. The page shows each step and the time so far. Batches are sized to stay under that limit, and a batch that is still too large is split in half.
 - Adzuna returns a short snippet of each posting, not the full text, so less common skills are undercounted. The brief says so.
 - The hiring outlook reads demand only (how many employers are hiring, for how long, at what pay spread). There is no candidate supply data.
 - Salary disclosure is low in some markets, India especially, so a band is often not possible. The brief reports the disclosure share instead of guessing.

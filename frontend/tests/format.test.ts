@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { postedAgo, safeUrl, salaryText } from "../lib/format";
+import { elapsedText, postedAgo, safeUrl, salaryText, SLOW_STEP_SECONDS, waitingNote } from "../lib/format";
 
 describe("format", () => {
   const now = new Date("2026-12-13T12:00:00Z");
@@ -33,5 +33,28 @@ describe("chart labels", () => {
     expect(compactMoney(107_000, "USD")).toBe("$107K");
     expect(percent(0.414)).toBe("41%");
     expect(label("on_site")).toBe("On site");
+  });
+});
+
+describe("elapsedText", () => {
+  it("shows seconds under a minute", () => {
+    expect(elapsedText(0)).toBe("0s");
+    expect(elapsedText(42.7)).toBe("42s");
+  });
+  it("shows minutes with padded seconds", () => {
+    expect(elapsedText(65)).toBe("1m 05s");
+    expect(elapsedText(420)).toBe("7m 00s");
+  });
+  it("never goes below zero", () => {
+    expect(elapsedText(-3)).toBe("0s");
+  });
+});
+
+describe("waitingNote", () => {
+  it("explains free-tier wait times", () => {
+    expect(waitingNote(5)).toContain("few minutes");
+  });
+  it("mentions retrying once a step runs long", () => {
+    expect(waitingNote(SLOW_STEP_SECONDS)).toContain("retries");
   });
 });
