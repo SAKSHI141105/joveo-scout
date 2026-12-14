@@ -53,6 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: No em dashes
-        run: "! grep -rnP '\\x{2014}' --exclude-dir=.git ."
+        # samples/ holds real postings and model output, kept exactly as the runs wrote them.
+        run: "! grep -rnP '\\x{2014}' --exclude-dir=.git --exclude-dir=samples ."
       - name: No PDFs
         run: "test -z \"$(git ls-files '*.pdf')\""

@@ -27,3 +27,23 @@ async def test_demo_postings_are_stable_and_labelled() -> None:
     assert all("Made-up demo posting" in p.snippet for p in first.postings)
     assert {p.currency for p in first.postings} == {"INR"}
     assert (await DemoJobs().search(query.model_copy(update={"page": 2}))).postings == []
+
+
+async def test_demo_delay_pauses_each_model_step(monkeypatch) -> None:
+    from scout.adapters import demo
+
+    waits: list[float] = []
+
+    async def fake_sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    monkeypatch.setattr(demo.asyncio, "sleep", fake_sleep)
+    await demo.DemoModels(2.5)._pause()
+    await demo.DemoModels()._pause()
+    assert waits == [2.5]
+
+
+def test_demo_delay_is_never_negative() -> None:
+    from scout.adapters.demo import DemoModels
+
+    assert DemoModels(-1).delay_seconds == 0.0

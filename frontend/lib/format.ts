@@ -63,3 +63,22 @@ export function label(text: string): string {
   const clean = text.replace(/[_-]+/g, " ").trim();
   return clean.charAt(0).toUpperCase() + clean.slice(1);
 }
+
+/** Time spent so far, as "12s" or "3m 05s". */
+export function elapsedText(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  return `${m}m ${String(s % 60).padStart(2, "0")}s`;
+}
+
+// After this long on one step, the waiting view says the step is likely waiting out a limit.
+export const SLOW_STEP_SECONDS = 40;
+
+/** The plain note under the timer. It changes once a step runs long, which on free tiers means a retry. */
+export function waitingNote(stepSeconds: number): string {
+  if (stepSeconds >= SLOW_STEP_SECONDS) {
+    return "This step is taking longer, usually because the free AI service asked us to slow down. It retries on its own, so there is nothing to do but wait.";
+  }
+  return "Free AI services can take a few minutes for a full run. Each step shows here as it finishes.";
+}

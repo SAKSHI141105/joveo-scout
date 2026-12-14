@@ -44,7 +44,7 @@ async def test_intake_falls_back_to_comma_split() -> None:
     out = await intake_parse({"raw_request": "Nurse, London"}, runtime=rt(models))
     assert out["parsed_request"].role == "Nurse"
     assert out["parsed_request"].location == "London"
-    assert "split on its first comma" in out["assumptions"][0]
+    assert "split into role and location" in out["assumptions"][0]
 
 
 def state_for(parsed: dict[str, Any], **extra: Any) -> ScoutState:
@@ -138,3 +138,35 @@ async def test_stop_reason_is_passed_through() -> None:
     models = ScriptedModels({})
     out = await clarity_check({"stop_reason": EMPTY_REQUEST}, runtime=rt(models))
     assert out == {}
+
+
+async def test_fallback_split_resolves_indian_city() -> None:
+    models = ScriptedModels({"intake": [StructuredOutputError("down")]})
+    out = await intake_parse({"raw_request": "Data Analyst, Bangalore"}, runtime=rt(models))
+    parsed = out["parsed_request"]
+    assert (parsed.location, parsed.country_code, parsed.currency) == ("Bangalore", "in", "INR")
+
+
+async def test_fallback_split_without_comma() -> None:
+    models = ScriptedModels({"intake": [StructuredOutputError("down")]})
+    out = await intake_parse({"raw_request": "Data Analyst in Pune"}, runtime=rt(models))
+    parsed = out["parsed_request"]
+    assert (parsed.role, parsed.location, parsed.country_code) == ("Data Analyst", "Pune", "in")
+
+
+async def test_chosen_location_option_resolves_when_model_is_down() -> None:
+    state = state_for(
+        {"role": "Data Analyst", "location": "Atlantis"},
+        clarify_rounds=1,
+        clarification_answers=[
+            QAPair(question="Which supported location should I use?", answer="Bangalore, India")
+        ],
+    )
+    models = ScriptedModels({"clarity": [StructuredOutputError("down")]})
+    out = await clarity_check(state, runtime=rt(models))
+    assert "stop_reason" not in out
+    assert out["request_clear"] is True
+    assert (out["parsed_request"].location, out["parsed_request"].country_code) == (
+        "Bangalore",
+        "in",
+    )

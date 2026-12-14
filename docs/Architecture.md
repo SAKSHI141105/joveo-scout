@@ -358,7 +358,7 @@ def ask_user(state):
 
 ## 10. Send fan-out, step by step
 
-Example: 450 unique postings, `BATCH_TOKEN_BUDGET = 12000`, estimated 150 tokens per posting.
+Example (with the older budget of 12000; the default is now 4000 for Groq's free limit, so about 26 postings per batch): 450 unique postings, `BATCH_TOKEN_BUDGET = 12000`, estimated 150 tokens per posting.
 
 1. `route_after_sufficiency` decides there is enough data. It computes `batch_size = min(200, 12000 // 150) = 80`, so 6 batches (80 x 5 + 50).
 2. It returns `[Send("analyse_batch", {"batch_id": i, "postings": chunk, "role": "Data Analyst"}) for i, chunk in enumerate(chunks)]`.
@@ -472,5 +472,5 @@ Standard library `logging` with a small JSON formatter. `run_id` and `thread_id`
 | Relevance for sufficiency | Cheap title match | LLM classification before the loop | Keeps the broaden loop fast and free; the LLM still confirms relevance during analysis. |
 | Streaming | SSE | WebSockets | One-way server to client is all we need; plain HTTP, simpler to deploy. |
 | Checkpointer | SQLite locally | Postgres | Zero setup, survives restarts; Postgres is a one-line swap later. |
-| Main model | Gemini Flash free tier | Groq free tier | Much higher free tokens-per-minute and a large context window, which suits batch analysis. Groq is the fast fallback. |
+| Main model | Groq gpt-oss-120b free tier (fallback gpt-oss-20b) | Gemini Flash free tier | Gemini was the first choice, but its free tier returned 403 for this project and Groq retired Llama. gpt-oss runs on one free key and uses JSON schema mode for reliable structured output. |
 | Plan approval | Off by default, on in the UI | Always on | The PDF wants the clear sample to "go straight through". |

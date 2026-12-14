@@ -44,6 +44,15 @@ def _run_notes(notes: RunNotes) -> list[str]:
     return lines
 
 
+def _entry_line(mismatch: int, entry: int) -> str:
+    if not entry:
+        return "- **Entry-level ads:** none had a junior, graduate or trainee title or level."
+    return (
+        f"- **Entry-level ads asking for 2 or more years:** {fmt.count(mismatch)} "
+        f"of {_postings(entry)} with an entry-level title or seniority."
+    )
+
+
 def _ad_checks(brief: MarketBrief) -> list[str]:
     """Counts from rules over the ad text. Each line names how many ads it rests on."""
     chart = brief.charts.seeker
@@ -68,8 +77,7 @@ def _ad_checks(brief: MarketBrief) -> list[str]:
     lines += [
         f"- **Open to freshers:** {_postings(len(s.fresher_ids))} say so in the ad "
         f"({fmt.percent(s.fresher_share)}).",
-        f"- **Entry-level ads asking for 2 or more years:** {fmt.count(len(s.entry_mismatch_ids))} "
-        f"of {_postings(len(s.entry_ids))} with an entry-level title or seniority.",
+        _entry_line(len(s.entry_mismatch_ids), len(s.entry_ids)),
         f"- **Older than 30 days:** {_postings(len(s.stale_ids))}, which may already be filled.",
     ]
     if s.red_flags:

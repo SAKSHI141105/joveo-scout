@@ -138,16 +138,35 @@ def key(raw: str) -> str:
     return text.lower()
 
 
+_SEPARATORS = re.compile(r"[\s\-_./]+")
+
+
+def loose(k: str) -> str:
+    """A key with spaces, hyphens, dots and slashes removed: "Full Stack" and "full-stack"
+    both become "fullstack". Used only to group spellings, never shown."""
+    return _SEPARATORS.sub("", k) or k
+
+
+LOOSE_ALIASES: dict[str, str] = {loose(k): name for k, name in ALIASES.items()}
+
+
+def alias_for(k: str) -> str | None:
+    return ALIASES.get(k) or LOOSE_ALIASES.get(loose(k))
+
+
 def display_names(raw_by_posting: Mapping[str, Iterable[str]]) -> dict[str, str]:
-    """For keys with no alias, the most common spelling wins; ties go to the first seen."""
+    """For keys with no alias, the most common spelling among the variants that differ only
+    in case, spaces, hyphens or dots wins; ties go to the first seen. Keyed by ``key()``."""
     spellings: dict[str, Counter[str]] = {}
+    keys_by_loose: dict[str, set[str]] = {}
     for raws in raw_by_posting.values():
         for raw in raws:
             k = key(raw)
-            if k and k not in ALIASES:
+            if k and alias_for(k) is None:
                 cleaned = _EDGE.sub("", _SPACES.sub(" ", raw).strip())
-                spellings.setdefault(k, Counter())[cleaned] += 1
-    return {k: c.most_common(1)[0][0] for k, c in spellings.items()}
+                spellings.setdefault(loose(k), Counter())[cleaned] += 1
+                keys_by_loose.setdefault(loose(k), set()).add(k)
+    return {k: spellings[lk].most_common(1)[0][0] for lk, ks in keys_by_loose.items() for k in ks}
 
 
 def canonical_skills(
@@ -168,7 +187,7 @@ def canonical_skills(
             k = key(raw)
             if not k:
                 continue
-            name = ALIASES.get(k) or merges.get(k) or names[k]
+            name = alias_for(k) or merges.get(k) or names[k]
             seen.setdefault(name, None)
         out[pid] = list(seen)
     return out
@@ -177,7 +196,7 @@ def canonical_skills(
 def unknown_keys(raw_by_posting: Mapping[str, Iterable[str]]) -> list[str]:
     """Normalized spellings the alias map does not know, sorted. Input for the LLM merge."""
     found = {key(raw) for raws in raw_by_posting.values() for raw in raws}
-    return sorted(k for k in found if k and k not in ALIASES)
+    return sorted(k for k in found if k and alias_for(k) is None)
 
 
 def apply_merge_groups(groups: Iterable[SkillGroup], allowed: Iterable[str]) -> dict[str, str]:

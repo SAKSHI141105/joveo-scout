@@ -14,9 +14,11 @@ services:
         sync: false
       - key: ADZUNA_APP_KEY
         sync: false
-      - key: GOOGLE_API_KEY
-        sync: false
+      # The main model key. Groq's free tier runs both gpt-oss models (the defaults).
       - key: GROQ_API_KEY
+        sync: false
+      # Optional, only if LLM_PRIMARY or LLM_FALLBACK names a google_genai model.
+      - key: GOOGLE_API_KEY
         sync: false
       # The Vercel address of the web app, for example https://joveo-scout.vercel.app
       - key: API_CORS_ORIGINS

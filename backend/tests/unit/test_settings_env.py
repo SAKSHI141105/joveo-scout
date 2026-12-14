@@ -15,8 +15,10 @@ def test_keys_from_environment_without_env_file(
     monkeypatch.chdir(tmp_path)  # no .env here or one level up
     monkeypatch.setenv("ADZUNA_APP_ID", "id-from-env")
     monkeypatch.setenv("ADZUNA_APP_KEY", "key-from-env")
-    monkeypatch.setenv("GOOGLE_API_KEY", "gemini-from-env")
-    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setenv("GROQ_API_KEY", "groq-from-env")
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    for var in ("LLM_PRIMARY", "LLM_FALLBACK"):
+        monkeypatch.delenv(var, raising=False)
 
     settings = Settings()
 
@@ -24,6 +26,7 @@ def test_keys_from_environment_without_env_file(
     settings.require_llm()
     assert settings.adzuna_app_id == "id-from-env"
     assert settings.adzuna_app_key.get_secret_value() == "key-from-env"
-    assert settings.google_api_key is not None
-    assert settings.google_api_key.get_secret_value() == "gemini-from-env"
-    assert settings.groq_api_key is None
+    assert settings.llm_primary == "groq:openai/gpt-oss-120b"
+    assert settings.groq_api_key is not None
+    assert settings.groq_api_key.get_secret_value() == "groq-from-env"
+    assert settings.google_api_key is None

@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/Effects";
 import { AlertIcon, SparkIcon } from "@/components/Icons";
 import { Hero, RunBar } from "@/components/RequestBar";
 import { Timeline } from "@/components/Timeline";
+import { Waiting } from "@/components/Waiting";
 import { getCurrency, isDemo, resumeRun, setCurrency, startRun } from "@/lib/api";
 import { activeLabel, initialState, reducer, stages } from "@/lib/run";
 import type { ScoutEvent } from "@/lib/types";
@@ -197,8 +198,9 @@ export default function ScoutPage() {
                   <PlanCard key={state.interrupt?.id} payload={pending} onDecision={resume} />
                 )}
                 {state.phase === "running" && (
-                  <Working
+                  <Waiting
                     label={stages(state).find((s) => s.status === "active")?.label ?? activeLabel(state)}
+                    stepKey={state.steps.length + state.searches.length}
                   />
                 )}
                 {state.phase === "done" && state.brief && state.threadId && (
@@ -249,39 +251,5 @@ export default function ScoutPage() {
         <EvidenceDrawer threadId={state.threadId} request={evidence} onClose={closeEvidence} />
       )}
     </>
-  );
-}
-
-/** What the main panel shows while the agent works: the current step and a sketch of the brief. */
-function Working({ label }: { label: string | null }) {
-  return (
-    <section aria-busy="true" className="space-y-4">
-      <div className="flex items-center gap-3 rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-[var(--shadow-card)]">
-        <span className="relative grid size-10 place-items-center">
-          <span className="bg-cta absolute inset-0 animate-ping rounded-full opacity-20" />
-          <span className="bg-cta relative size-3 rounded-full" />
-        </span>
-        <div>
-          <p className="font-medium" role="status">
-            {label ?? "Working"}
-          </p>
-          <p className="text-sm text-text-muted">
-            Searches and analysis usually take under a minute.
-          </p>
-        </div>
-      </div>
-      <div aria-hidden="true" className="space-y-4">
-        <div className="skeleton h-40 rounded-[var(--radius-card)]" />
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-28 rounded-[var(--radius-card)]" />
-          ))}
-        </div>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="skeleton h-52 rounded-[var(--radius-card)]" />
-          <div className="skeleton h-52 rounded-[var(--radius-card)]" />
-        </div>
-      </div>
-    </section>
   );
 }

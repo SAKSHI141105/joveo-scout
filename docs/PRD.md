@@ -88,7 +88,7 @@ Each maps to an ID in `REQUIREMENTS_TRACE.md`.
 - Adzuna's free key covers the countries we need (India and the US for the samples). Rate limits on the free key are not documented on the public page; we design for tight limits with a per-run budget.
 - Adzuna returns description snippets, not full text, so skill counts reflect what is visible in snippets.
 - Salaries come in the country's currency; periods are mostly annual but not always.
-- Gemini Flash and Groq Llama free tiers are available without a card. Model names may change; they are set by env vars.
+- Groq (gpt-oss) and Gemini Flash free tiers are available without a card. Model names may change; they are set by env vars. (Groq gpt-oss became the default after Gemini returned 403 and Groq retired Llama.)
 - One user at a time for the prototype.
 
 ## 9. Risks
