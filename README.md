@@ -1,3 +1,5 @@
+<img src="frontend/public/Logo.png" alt="Talent Market Scout logo" width="72" />
+
 # Talent Market Scout Agent
 
 A human-in-the-loop agent, built with LangGraph and LangChain, that turns a hiring request such as "Data Analyst, Bangalore" into a market brief backed by real job postings: how many roles are open, what they pay, which skills employers ask for, and how hard the role will be to hire.
