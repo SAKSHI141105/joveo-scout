@@ -13,6 +13,14 @@ const interTight = Inter_Tight({
 export const metadata: Metadata = {
   title: "Talent Market Scout",
   description: "A hiring market brief from live job postings, for Joveo CSMs.",
+  // The file names match frontend/public exactly; Linux hosts treat Logo and logo as different files.
+  icons: {
+    icon: [
+      { url: "/Logo.svg", type: "image/svg+xml" },
+      { url: "/Logo.png", type: "image/png", sizes: "331x305" },
+    ],
+    apple: "/Logo.png",
+  },
 };
 
 // Runs before the page paints, so a saved dark theme never flashes light first.

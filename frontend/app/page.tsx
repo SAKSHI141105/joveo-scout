@@ -6,7 +6,8 @@ import { EvidenceDrawer, type EvidenceRequest } from "@/components/EvidenceDrawe
 import { PlanCard } from "@/components/PlanCard";
 import { QuestionCard } from "@/components/QuestionCard";
 import { ThemeToggle } from "@/components/Effects";
-import { AlertIcon, SparkIcon } from "@/components/Icons";
+import { AlertIcon } from "@/components/Icons";
+import { Logo } from "@/components/Logo";
 import { Hero, RunBar } from "@/components/RequestBar";
 import { Timeline } from "@/components/Timeline";
 import { Waiting } from "@/components/Waiting";
@@ -129,9 +130,7 @@ export default function ScoutPage() {
             className="flex items-center gap-3 text-left"
             aria-label="Talent Market Scout, start a new run"
           >
-            <span className="bg-cta grid size-9 place-items-center rounded-xl text-white shadow-[0_4px_14px_rgb(77_68_218/0.35)]">
-              <SparkIcon size={18} />
-            </span>
+            <Logo size={38} />
             <span>
               <span className="block font-display text-base font-semibold leading-5 text-ink-navy">
                 Talent Market Scout
@@ -242,9 +241,13 @@ export default function ScoutPage() {
         </>
       )}
 
-      <footer className="mx-auto max-w-[1200px] px-6 py-10 text-xs text-text-subtle md:px-12">
-        Job data from Adzuna. Figures are computed in code from the postings, and each one links to
-        its evidence. Not an official Joveo product.
+      <footer className="mx-auto flex max-w-[1200px] items-start gap-3 px-6 py-10 text-xs text-text-subtle md:px-12">
+        <Logo size={28} className="mt-0.5 rounded-lg" />
+        <p>
+          <span className="font-semibold text-text">Talent Market Scout.</span> Job data from Adzuna.
+          Figures are computed in code from the postings, and each one links to its evidence. Not an
+          official Joveo product.
+        </p>
       </footer>
 
       {state.threadId && (
