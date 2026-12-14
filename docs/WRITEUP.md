@@ -10,7 +10,7 @@ Three choices carry most of the weight:
 
 - **The model decides language, code decides numbers.** The model parses requests, suggests title variants, picks search calls, labels postings (relevant or not, skills, seniority) and writes sentences. Python computes every count, share, median, confidence tag and the outlook label. The brief's wording uses placeholders such as `{salary_median}`, and a validator rejects any typed digit, so a number in the brief can only come from the postings.
 - **The tool keeps the context small.** `search_jobs` returns a one-line summary to the model (returned, new, total available, sample titles, searches left) and writes full postings straight into state with `Command`. Fifty job ads never enter the prompt.
-- **Parallel batches with `Send`.** Postings are split into batches sized to a token budget (80 by default) and analysed in the same step. Results combine through a list reducer and are merged in queue order, so four batches give exactly the same result as one.
+- **Parallel batches with `Send`.** Postings are split into batches sized to a token budget (26 postings by default, so each call stays under Groq's free limit of 8000 tokens a minute) and analysed in the same step. Results combine through a list reducer and are merged in queue order, so four batches give exactly the same result as one.
 
 Models are configured as `provider:model` strings through `init_chat_model`: Groq gpt-oss-120b as primary and gpt-oss-20b as fallback, on Groq's free tier. Gemini was the first choice, but its free tier returned 403 for my project, and Groq retired its Llama models, so both now run on one free Groq key. gpt-oss uses Groq's JSON schema mode instead of tool calls, because tool calls often came back as malformed JSON. Structured output is retried once with the validation error, then the fallback is tried, then the node degrades with a note.
 
@@ -31,7 +31,7 @@ Every question and answer, every assumption and every widening of the search is 
 | What goes wrong | What the agent does |
 |---|---|
 | Too few postings | Broadens twice (more titles and 120 days, then a wider location), then continues with a note that results are directional. Zero postings still gives an honest brief with no band and Low confidence. |
-| Adzuna rate limit, timeout or server error | Retries 3 times with backoff and `Retry-After`; the error reaches the model as a tool message and the run notes. A per-run search budget protects the free quota. |
+| Adzuna rate limit, timeout or server error | Up to 3 attempts with backoff and `Retry-After`; the error reaches the model as a tool message and the run notes. A per-run search budget protects the free quota. |
 | Malformed model output | Retry with the error, then the fallback model, then a safe default (default plan, title-match relevance, plain template). |
 | A batch too long for the model | Split in half once; a half that still fails is skipped and counted. |
 | Prompt injection in postings | Posting text sits in escaped `<posting>` blocks, the analysis call has no tools, and answers are checked against the ids sent. |
