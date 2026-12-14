@@ -1,0 +1,674 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "generated_at": "2026-12-14T14:00:13.197733Z",
+  "summary": "Bangalore’s market for Data Analyst roles is active, with 60 open positions posted by a wide range of employers. Hiring teams should expect strong competition for talent given the high number of distinct companies seeking analysts.",
+  "insights": [
+    {
+      "id": "demand_volume",
+      "dimension": "demand",
+      "finding": "There are 60 open Data Analyst positions in Bangalore, posted by 57 different employers, with Albertsons Companies India accounting for 3% of them.",
+      "confidence": "High",
+      "postings_count": 60,
+      "evidence_ids": [
+        "adzuna:5955041425",
+        "adzuna:5983734064",
+        "adzuna:5989783492",
+        "adzuna:5987239980",
+        "adzuna:5972370915",
+        "adzuna:5935580888",
+        "adzuna:5982300432",
+        "adzuna:5964774530",
+        "adzuna:6000805227",
+        "adzuna:6002220974",
+        "adzuna:6001461608",
+        "adzuna:5972408749",
+        "adzuna:5979238099",
+        "adzuna:5995666089",
+        "adzuna:6000804540",
+        "adzuna:5931827287",
+        "adzuna:5956638570",
+        "adzuna:5987233012",
+        "adzuna:5996252513",
+        "adzuna:5997996462",
+        "adzuna:5991319463",
+        "adzuna:5939439819",
+        "adzuna:5986177203",
+        "adzuna:5970531286",
+        "adzuna:5994548741",
+        "adzuna:5945911691",
+        "adzuna:5973111570",
+        "adzuna:5990723811",
+        "adzuna:5964494066",
+        "adzuna:5983333533",
+        "adzuna:6000814523",
+        "adzuna:6000805333",
+        "adzuna:5957706366",
+        "adzuna:5930114568",
+        "adzuna:5975254354",
+        "adzuna:5963463980",
+        "adzuna:5964782207",
+        "adzuna:5953983084",
+        "adzuna:5988869388",
+        "adzuna:5931482054",
+        "adzuna:5993508417",
+        "adzuna:5960011073",
+        "adzuna:6001429083",
+        "adzuna:5967974292",
+        "adzuna:5989549926",
+        "adzuna:5983333856",
+        "adzuna:5992086272",
+        "adzuna:5978008507",
+        "adzuna:5978008453",
+        "adzuna:5997830362",
+        "adzuna:5996248488",
+        "adzuna:5934355220",
+        "adzuna:5971231016",
+        "adzuna:5987239994",
+        "adzuna:5939142370",
+        "adzuna:5940184262",
+        "adzuna:5998138358",
+        "adzuna:5970565507",
+        "adzuna:5989790458",
+        "adzuna:5974351528"
+      ]
+    },
+    {
+      "id": "demand_recency",
+      "dimension": "demand",
+      "finding": "Recent activity is strong, with 70% of postings appearing in the last month and a median age of 17 days.",
+      "confidence": "High",
+      "postings_count": 60,
+      "evidence_ids": [
+        "adzuna:5983734064",
+        "adzuna:5989783492",
+        "adzuna:5987239980",
+        "adzuna:5972370915",
+        "adzuna:5982300432",
+        "adzuna:6000805227",
+        "adzuna:6002220974",
+        "adzuna:6001461608",
+        "adzuna:5972408749",
+        "adzuna:5979238099",
+        "adzuna:5995666089",
+        "adzuna:6000804540",
+        "adzuna:5987233012",
+        "adzuna:5996252513",
+        "adzuna:5997996462",
+        "adzuna:5991319463",
+        "adzuna:5986177203",
+        "adzuna:5970531286",
+        "adzuna:5994548741",
+        "adzuna:5973111570",
+        "adzuna:5990723811",
+        "adzuna:5983333533",
+        "adzuna:6000814523",
+        "adzuna:6000805333",
+        "adzuna:5975254354",
+        "adzuna:5988869388",
+        "adzuna:5993508417",
+        "adzuna:6001429083",
+        "adzuna:5967974292",
+        "adzuna:5989549926",
+        "adzuna:5983333856",
+        "adzuna:5992086272",
+        "adzuna:5978008507",
+        "adzuna:5978008453",
+        "adzuna:5997830362",
+        "adzuna:5996248488",
+        "adzuna:5971231016",
+        "adzuna:5987239994",
+        "adzuna:5998138358",
+        "adzuna:5970565507",
+        "adzuna:5989790458",
+        "adzuna:5974351528",
+        "adzuna:5955041425",
+        "adzuna:5935580888",
+        "adzuna:5964774530",
+        "adzuna:5931827287",
+        "adzuna:5956638570",
+        "adzuna:5939439819",
+        "adzuna:5945911691",
+        "adzuna:5964494066",
+        "adzuna:5957706366",
+        "adzuna:5930114568",
+        "adzuna:5963463980",
+        "adzuna:5964782207",
+        "adzuna:5953983084",
+        "adzuna:5931482054",
+        "adzuna:5960011073",
+        "adzuna:5934355220",
+        "adzuna:5939142370",
+        "adzuna:5940184262"
+      ]
+    },
+    {
+      "id": "pay_band",
+      "dimension": "compensation",
+      "finding": "Early signs suggest median compensation around ₹10 lakh, with the middle fifty percent ranging from ₹8.6 lakh to ₹13.6 lakh.",
+      "confidence": "Low",
+      "postings_count": 6,
+      "evidence_ids": [
+        "adzuna:5955041425",
+        "adzuna:5987233012",
+        "adzuna:5997996462",
+        "adzuna:5964494066",
+        "adzuna:5967974292",
+        "adzuna:5939142370"
+      ]
+    },
+    {
+      "id": "top_skills",
+      "dimension": "skills",
+      "finding": "Key skills in demand include SQL (15%), Dashboard Development (10%), and data analysis (10%).",
+      "confidence": "Medium",
+      "postings_count": 60,
+      "evidence_ids": [
+        "adzuna:5955041425",
+        "adzuna:5983734064",
+        "adzuna:5982300432",
+        "adzuna:6000805227",
+        "adzuna:5957706366",
+        "adzuna:5931482054",
+        "adzuna:5989549926",
+        "adzuna:5983333856",
+        "adzuna:5987239994"
+      ]
+    },
+    {
+      "id": "seniority_mix",
+      "dimension": "demand",
+      "finding": "Most openings target senior‑level candidates, representing 87% of the demand.",
+      "confidence": "Medium",
+      "postings_count": 15,
+      "evidence_ids": [
+        "adzuna:5956638570",
+        "adzuna:5987233012",
+        "adzuna:5997996462",
+        "adzuna:5986177203",
+        "adzuna:5970531286",
+        "adzuna:5994548741",
+        "adzuna:5990723811",
+        "adzuna:6000814523",
+        "adzuna:5930114568",
+        "adzuna:6001429083",
+        "adzuna:5934355220",
+        "adzuna:5940184262",
+        "adzuna:5998138358"
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": {
+      "low": 862500.0,
+      "high": 1362500.0,
+      "currency": "INR",
+      "period": "year",
+      "basis": "middle 50% of disclosed salaries, from the 25th to the 75th percentile"
+    },
+    "salary_band_note": null,
+    "top_skills": [
+      "SQL",
+      "Dashboard Development",
+      "data analysis",
+      "Power BI",
+      "business intelligence"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "Many employers are competing for the same talent pool.",
+    "confidence": "High",
+    "signals": {
+      "fresh_volume": 42,
+      "employer_breadth": 57,
+      "top3_share": 0.1,
+      "stale_share": 0.3,
+      "pay_dispersion": 0.5
+    }
+  },
+  "run_notes": {
+    "questions_and_answers": [],
+    "postings_fetched": 182,
+    "postings_unique": 152,
+    "postings_relevant": 60,
+    "postings_analysed": 152,
+    "searches": [
+      "Data Analyst | Bangalore | page 1 | last 60 days",
+      "Business Data Analyst | Bangalore | page 1 | last 60 days",
+      "Analytics Analyst | Bangalore | page 1 | last 60 days",
+      "BI Analyst | Bangalore | page 1 | last 60 days"
+    ],
+    "broaden_attempts": [],
+    "assumptions": [
+      "Read 'Data Analyst' as the specific role of Data Analyst.",
+      "Read 'Bangalore' as the city Bangalore in India."
+    ],
+    "issues": [
+      "Used the fallback model groq:openai/gpt-oss-20b for intake because the primary model failed (groq:openai/gpt-oss-120b: BadRequestError: Error code: 400 - {'error': {'message': \"Tool call validation failed: tool call validation failed: attempted to call tool 'parseRequest' which was not in request.tools\", 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'failed_generation': '{\"name\": \"parseRequest\", \"arguments\": {\\n \"role\": \"Data Analyst\",\\n \"location\": \"Bangalore\",\\n \"country_code\": \"in\",\\n \"seniority\": null,\\n \"work_mode\": null,\\n \"currency\": null\\n}}'}}).",
+      "Removed 30 duplicate postings.",
+      "Skills come from the short posting text the job board provides, so less common skills may be undercounted."
+    ]
+  },
+  "figures": [
+    {
+      "id": "relevant_postings",
+      "label": "relevant postings",
+      "value": "60",
+      "confidence": "High",
+      "evidence_ids": [
+        "adzuna:5955041425",
+        "adzuna:5983734064",
+        "adzuna:5989783492",
+        "adzuna:5987239980",
+        "adzuna:5972370915",
+        "adzuna:5935580888",
+        "adzuna:5982300432",
+        "adzuna:5964774530",
+        "adzuna:6000805227",
+        "adzuna:6002220974",
+        "adzuna:6001461608",
+        "adzuna:5972408749",
+        "adzuna:5979238099",
+        "adzuna:5995666089",
+        "adzuna:6000804540",
+        "adzuna:5931827287",
+        "adzuna:5956638570",
+        "adzuna:5987233012",
+        "adzuna:5996252513",
+        "adzuna:5997996462",
+        "adzuna:5991319463",
+        "adzuna:5939439819",
+        "adzuna:5986177203",
+        "adzuna:5970531286",
+        "adzuna:5994548741",
+        "adzuna:5945911691",
+        "adzuna:5973111570",
+        "adzuna:5990723811",
+        "adzuna:5964494066",
+        "adzuna:5983333533",
+        "adzuna:6000814523",
+        "adzuna:6000805333",
+        "adzuna:5957706366",
+        "adzuna:5930114568",
+        "adzuna:5975254354",
+        "adzuna:5963463980",
+        "adzuna:5964782207",
+        "adzuna:5953983084",
+        "adzuna:5988869388",
+        "adzuna:5931482054",
+        "adzuna:5993508417",
+        "adzuna:5960011073",
+        "adzuna:6001429083",
+        "adzuna:5967974292",
+        "adzuna:5989549926",
+        "adzuna:5983333856",
+        "adzuna:5992086272",
+        "adzuna:5978008507",
+        "adzuna:5978008453",
+        "adzuna:5997830362",
+        "adzuna:5996248488",
+        "adzuna:5934355220",
+        "adzuna:5971231016",
+        "adzuna:5987239994",
+        "adzuna:5939142370",
+        "adzuna:5940184262",
+        "adzuna:5998138358",
+        "adzuna:5970565507",
+        "adzuna:5989790458",
+        "adzuna:5974351528"
+      ]
+    },
+    {
+      "id": "median_salary",
+      "label": "median salary a year",
+      "value": "₹10 lakh",
+      "confidence": "Low",
+      "evidence_ids": [
+        "adzuna:5955041425",
+        "adzuna:5987233012",
+        "adzuna:5997996462",
+        "adzuna:5964494066",
+        "adzuna:5967974292",
+        "adzuna:5939142370"
+      ]
+    },
+    {
+      "id": "salary_band",
+      "label": "middle 50% of salaries",
+      "value": "₹8.6 lakh to ₹13.6 lakh",
+      "confidence": "Low",
+      "evidence_ids": [
+        "adzuna:5955041425",
+        "adzuna:5987233012",
+        "adzuna:5997996462",
+        "adzuna:5964494066",
+        "adzuna:5967974292",
+        "adzuna:5939142370"
+      ]
+    },
+    {
+      "id": "disclosure_share",
+      "label": "of postings show pay",
+      "value": "10%",
+      "confidence": "High",
+      "evidence_ids": [
+        "adzuna:5955041425",
+        "adzuna:5987233012",
+        "adzuna:5997996462",
+        "adzuna:5964494066",
+        "adzuna:5967974292",
+        "adzuna:5939142370"
+      ]
+    }
+  ],
+  "charts": {
+    "skills": [
+      {
+        "name": "SQL",
+        "count": 9,
+        "share": 0.15,
+        "evidence_ids": [
+          "adzuna:5955041425",
+          "adzuna:5983734064",
+          "adzuna:5982300432",
+          "adzuna:6000805227",
+          "adzuna:5957706366",
+          "adzuna:5931482054",
+          "adzuna:5989549926",
+          "adzuna:5983333856",
+          "adzuna:5987239994"
+        ]
+      },
+      {
+        "name": "Dashboard Development",
+        "count": 6,
+        "share": 0.1,
+        "evidence_ids": [
+          "adzuna:5997996462",
+          "adzuna:5983333533",
+          "adzuna:5953983084",
+          "adzuna:5939142370",
+          "adzuna:5998138358",
+          "adzuna:5974351528"
+        ]
+      },
+      {
+        "name": "data analysis",
+        "count": 6,
+        "share": 0.1,
+        "evidence_ids": [
+          "adzuna:5970531286",
+          "adzuna:5973111570",
+          "adzuna:5957706366",
+          "adzuna:5975254354",
+          "adzuna:5963463980",
+          "adzuna:5939142370"
+        ]
+      },
+      {
+        "name": "Power BI",
+        "count": 5,
+        "share": 0.08333333333333333,
+        "evidence_ids": [
+          "adzuna:5983734064",
+          "adzuna:5987239994",
+          "adzuna:5939142370",
+          "adzuna:5998138358",
+          "adzuna:5970565507"
+        ]
+      },
+      {
+        "name": "business intelligence",
+        "count": 3,
+        "share": 0.05,
+        "evidence_ids": [
+          "adzuna:5953983084",
+          "adzuna:5988869388",
+          "adzuna:5940184262"
+        ]
+      },
+      {
+        "name": "data analytics",
+        "count": 3,
+        "share": 0.05,
+        "evidence_ids": [
+          "adzuna:5988869388",
+          "adzuna:5940184262",
+          "adzuna:5998138358"
+        ]
+      },
+      {
+        "name": "Data Science",
+        "count": 3,
+        "share": 0.05,
+        "evidence_ids": [
+          "adzuna:5964494066",
+          "adzuna:5975254354",
+          "adzuna:5970565507"
+        ]
+      },
+      {
+        "name": "Power Query",
+        "count": 3,
+        "share": 0.05,
+        "evidence_ids": [
+          "adzuna:5983734064",
+          "adzuna:5989549926",
+          "adzuna:5983333856"
+        ]
+      },
+      {
+        "name": "Python",
+        "count": 3,
+        "share": 0.05,
+        "evidence_ids": [
+          "adzuna:6000805227",
+          "adzuna:5989549926",
+          "adzuna:5983333856"
+        ]
+      },
+      {
+        "name": "reporting",
+        "count": 3,
+        "share": 0.05,
+        "evidence_ids": [
+          "adzuna:5953983084",
+          "adzuna:5931482054",
+          "adzuna:5974351528"
+        ]
+      }
+    ],
+    "seniority": [
+      {
+        "name": "senior",
+        "count": 13,
+        "share": 0.21666666666666667,
+        "evidence_ids": [
+          "adzuna:5956638570",
+          "adzuna:5987233012",
+          "adzuna:5997996462",
+          "adzuna:5986177203",
+          "adzuna:5970531286",
+          "adzuna:5994548741",
+          "adzuna:5990723811",
+          "adzuna:6000814523",
+          "adzuna:5930114568",
+          "adzuna:6001429083",
+          "adzuna:5934355220",
+          "adzuna:5940184262",
+          "adzuna:5998138358"
+        ]
+      },
+      {
+        "name": "lead",
+        "count": 2,
+        "share": 0.03333333333333333,
+        "evidence_ids": [
+          "adzuna:5963463980",
+          "adzuna:5960011073"
+        ]
+      }
+    ],
+    "work_mode": [
+      {
+        "name": "hybrid",
+        "count": 1,
+        "share": 0.016666666666666666,
+        "evidence_ids": [
+          "adzuna:5953983084"
+        ]
+      },
+      {
+        "name": "onsite",
+        "count": 1,
+        "share": 0.016666666666666666,
+        "evidence_ids": [
+          "adzuna:5989783492"
+        ]
+      }
+    ],
+    "employers": [
+      {
+        "name": "Albertsons Companies India",
+        "count": 2,
+        "share": 0.03333333333333333,
+        "evidence_ids": [
+          "adzuna:5978008507",
+          "adzuna:5978008453"
+        ]
+      },
+      {
+        "name": "ascendion",
+        "count": 2,
+        "share": 0.03333333333333333,
+        "evidence_ids": [
+          "adzuna:5987239980",
+          "adzuna:5987239994"
+        ]
+      },
+      {
+        "name": "Target",
+        "count": 2,
+        "share": 0.03333333333333333,
+        "evidence_ids": [
+          "adzuna:6002220974",
+          "adzuna:5934355220"
+        ]
+      },
+      {
+        "name": "7-Eleven Global Solution Center – India",
+        "count": 1,
+        "share": 0.016666666666666666,
+        "evidence_ids": [
+          "adzuna:5994548741"
+        ]
+      },
+      {
+        "name": "Aditi Tech Consulting Private Limited",
+        "count": 1,
+        "share": 0.016666666666666666,
+        "evidence_ids": [
+          "adzuna:5972408749"
+        ]
+      }
+    ],
+    "salary": {
+      "currency": "INR",
+      "period": "year",
+      "minimum": 600000.0,
+      "p25": 862500.0,
+      "median": 1000000.0,
+      "p75": 1362500.0,
+      "maximum": 1600000.0,
+      "n_disclosed": 6,
+      "evidence_ids": [
+        "adzuna:5955041425",
+        "adzuna:5987233012",
+        "adzuna:5997996462",
+        "adzuna:5964494066",
+        "adzuna:5967974292",
+        "adzuna:5939142370"
+      ]
+    },
+    "freshness": {
+      "n_dated": 60,
+      "share_7d": 0.25,
+      "share_30d": 0.7,
+      "stale_share": 0.3,
+      "median_age_days": 16.616418986180555
+    },
+    "seeker": {
+      "stats": {
+        "n_postings": 60,
+        "n_years_stated": 7,
+        "experience": [
+          {
+            "name": "2 to 4 years",
+            "count": 2,
+            "share": 0.03333333333333333,
+            "evidence_ids": [
+              "adzuna:5955041425",
+              "adzuna:5989783492"
+            ]
+          },
+          {
+            "name": "5 or more years",
+            "count": 5,
+            "share": 0.08333333333333333,
+            "evidence_ids": [
+              "adzuna:5997996462",
+              "adzuna:5964494066",
+              "adzuna:5988869388",
+              "adzuna:6001429083",
+              "adzuna:5940184262"
+            ]
+          }
+        ],
+        "fresher_ids": [],
+        "fresher_share": 0.0,
+        "entry_ids": [],
+        "entry_mismatch_ids": [],
+        "stale_ids": [
+          "adzuna:5955041425",
+          "adzuna:5935580888",
+          "adzuna:5964774530",
+          "adzuna:5931827287",
+          "adzuna:5956638570",
+          "adzuna:5939439819",
+          "adzuna:5945911691",
+          "adzuna:5964494066",
+          "adzuna:5957706366",
+          "adzuna:5930114568",
+          "adzuna:5963463980",
+          "adzuna:5964782207",
+          "adzuna:5953983084",
+          "adzuna:5931482054",
+          "adzuna:5960011073",
+          "adzuna:5934355220",
+          "adzuna:5939142370",
+          "adzuna:5940184262"
+        ],
+        "red_flags": [
+          {
+            "name": "Contact only by WhatsApp or Telegram",
+            "count": 1,
+            "share": 0.016666666666666666,
+            "evidence_ids": [
+              "adzuna:5989549926"
+            ]
+          }
+        ],
+        "red_flag_ids": [
+          "adzuna:5989549926"
+        ]
+      },
+      "pay_disclosed_share": 0.1,
+      "n_pay_disclosed": 6,
+      "n_pay_predicted": 0,
+      "n_pay_missing": 54
+    }
+  },
+  "demo": false
+}
