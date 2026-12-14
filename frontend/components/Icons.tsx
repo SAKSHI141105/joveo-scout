@@ -196,3 +196,9 @@ export function TargetIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export const ChevronIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m6 9 6 6 6-6" />
+  </Svg>
+);
